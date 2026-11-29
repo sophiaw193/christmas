@@ -19,13 +19,15 @@ const CONFIG = {
   //   ribbonShade: (optional) darker colour for the bow's folds and knot
   //   ribbonLight: (optional) lighter streak colour for the painted bow
   //   bowStyle   : (optional) 'painted' for a hand-painted bow; otherwise a flat one
+  //   bowImage   : (optional) bow artwork (a shape, coloured with `ribbon`) with draped ribbon to the edges
+  //   bowWidth   : (optional) bow width in px; bowKnot: where the knot is in the artwork, as [x, y] fractions
   //   headline   : (optional) a different headline just for this design; use " / " to split it onto two lines
   designs: [
     { name: 'Ivory',                 background: '#f6efe1', border: '#111111', borderWidth: 6, text: '#6e1020', headline: 'Merry / Christmas' },
     { name: 'Burgundy',              background: '#6e1020', border: '#f4ead8', borderWidth: 6, text: '#f4ead8', headline: 'Merry / Christmas' },
     { name: 'Burgundy & Pink Stripes', background: '#9e6670', stripe: '#5c1a26', stripeWidth: 32, border: '#ffffff', borderWidth: 6, text: '#ffffff', headline: 'Merry / Christmas' },
-    { name: 'White with Bow',        background: '#ffffff', border: '#111111', borderWidth: 6, text: '#a3222a', headline: 'Merry / Christmas',
-      ribbon: '#bf2c33', ribbonLight: '#e06a6e', ribbonShade: '#9e1f27', bowStyle: 'painted' },
+    { name: 'White with Bow',        background: '#ffffff', border: '#111111', borderWidth: 6, text: '#a1262a', headline: 'Merry / Christmas',
+      ribbon: '#a1262a', bowImage: 'assets/bow.png', bowWidth: 230, bowKnot: [0.49, 0.19] },
     { name: 'Forest Green',          background: '#1f3b2c', border: '#efe6d2', borderWidth: 6, text: '#efe6d2', headline: 'Merry / Christmas' },
     { name: 'Plaid',                 background: '#243128', border: '#f4ead8', borderWidth: 6, text: '#f4ead8', headline: 'Merry / Christmas',
       plaid: [['#243128', 34], ['#d8ccaa', 3, 0.8], ['#243128', 34], ['#6e1013', 16], ['#141414', 4], ['#7a1215', 28], ['#141414', 4],

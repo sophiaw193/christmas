@@ -10,12 +10,54 @@ const Render = (() => {
   const SCRIPT = '"Pinyon Script", "Snell Roundhand", cursive';
   const NUMS = '"Cormorant Infant", "Cormorant Garamond", Georgia, serif'; // even-height numbers
 
+  // artwork used by designs (e.g. the bow), loaded once up front
+  const images = {};
+  function loadImage(src) {
+    return new Promise((resolve) => {
+      const i = new Image();
+      i.onload = () => { images[src] = i; resolve(); };
+      i.onerror = () => resolve();
+      i.src = src;
+    });
+  }
+
   function fontsReady() {
-    if (!document.fonts) return Promise.resolve();
+    const art = CONFIG.designs.filter((d) => d.bowImage && !images[d.bowImage]).map((d) => loadImage(d.bowImage));
+    if (!document.fonts) return Promise.all(art);
     return Promise.all([
       document.fonts.load(`100px ${SCRIPT}`),
       document.fonts.load(`600 40px ${NUMS}`),
+      ...art,
     ]).catch(() => {});
+  }
+
+  /* Hand-drawn bow from artwork (a shape mask, coloured here), with ribbon that
+     drapes from the knot out to both edges of the strip. */
+  function drawArtBow(x, d, frameTop) {
+    const art = images[d.bowImage];
+    if (!art) return;
+    const bw = d.bowWidth || 230, bh = art.height * (bw / art.width);
+    const knot = d.bowKnot || [0.49, 0.19];
+    const kx = STRIP_W / 2, ky = frameTop - 18;
+    // draped ribbon: each side sags a little below the frame edge, then rises to the strip edge
+    x.save();
+    x.strokeStyle = d.ribbon; x.lineCap = 'round'; x.lineJoin = 'round';
+    const drape = (w, dy) => {
+      x.lineWidth = w;
+      x.beginPath(); x.moveTo(kx - 6, ky + dy); x.bezierCurveTo(kx - 70, ky + 46 + dy, kx - 190, ky + 52 + dy, -12, ky + 14 + dy); x.stroke();
+      x.beginPath(); x.moveTo(kx + 6, ky + dy); x.bezierCurveTo(kx + 74, ky + 48 + dy, kx + 196, ky + 50 + dy, STRIP_W + 12, ky + 10 + dy); x.stroke();
+    };
+    drape(11, 0);
+    drape(8, 2.5);   // a second, offset pass gives the edge a hand-drawn wobble
+    x.restore();
+    // the bow itself, tinted
+    const t = document.createElement('canvas');
+    t.width = Math.ceil(bw); t.height = Math.ceil(bh);
+    const tx = t.getContext('2d');
+    tx.drawImage(art, 0, 0, bw, bh);
+    tx.globalCompositeOperation = 'source-in';
+    tx.fillStyle = d.ribbon; tx.fillRect(0, 0, t.width, t.height);
+    x.drawImage(t, kx - knot[0] * bw, ky - knot[1] * bh);
   }
 
   /* Tartan: the same colour bands run across and down at half strength, so they
@@ -181,7 +223,8 @@ const Render = (() => {
 
     // optional ribbon + bow resting on the top edge of the frame
     if (design.ribbon) {
-      if (design.bowStyle === 'painted') drawPaintedBow(x, design, TOP + g);
+      if (design.bowImage) drawArtBow(x, design, TOP);
+      else if (design.bowStyle === 'painted') drawPaintedBow(x, design, TOP + g);
       else drawBow(x, design.ribbon, design.ribbonShade || design.ribbon, TOP + g);
     }
 
