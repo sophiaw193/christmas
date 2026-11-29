@@ -161,7 +161,6 @@
     state.photos.forEach((p) => wrap.appendChild(copyCanvas(p)));
     box.appendChild(wrap);
     $('reviewNext').textContent = state.mode === 'strip' ? 'Choose a design' : 'Print';
-    $('reviewTitle').textContent = state.mode === 'strip' ? 'Your photos' : 'Your photo';
     $('reviewShare').classList.toggle('strip-mode', state.mode === 'strip');
     if (state.mode === 'square') {
       prepareSheet(Render.squareSheet(state.photos[0]));
