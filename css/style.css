@@ -189,8 +189,11 @@ canvas.wood { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 
 .btn {
   appearance: none; -webkit-appearance: none; cursor: pointer; font: inherit;
-  font-size: min(2cqh, 2.8cqw); font-weight: 600; letter-spacing: 0.25em; text-transform: uppercase;
-  padding: 2cqh 6cqw; border-radius: 0.6cqh; min-width: 30cqw;
+  font-size: min(2cqh, 2.8cqw); font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase;
+  /* centre the label: letter-spacing adds space after the last letter, so add the same before the first */
+  display: inline-flex; align-items: center; justify-content: center; text-align: center;
+  text-indent: 0.18em; white-space: nowrap; line-height: 1.2;
+  padding: 2cqh 5cqw; border-radius: 0.6cqh; min-width: 30cqw;
   color: var(--ink); background: var(--ivory); border: 0.4cqh solid var(--silver);
   box-shadow: 0 0.6cqh 0 rgba(30, 5, 10, 0.3);
   transition: transform 0.12s ease, box-shadow 0.12s ease;
@@ -203,13 +206,22 @@ canvas.wood { position: absolute; inset: 0; width: 100%; height: 100%; display: 
   margin: 0; position: absolute; top: 5cqh; left: 0; right: 0; text-align: center;
   font-family: var(--script); font-weight: 400; font-size: min(6.4cqh, 9cqw); color: var(--ivory);
 }
-.actions { position: absolute; left: 0; right: 0; bottom: 6cqh; display: flex; justify-content: center; gap: 4cqw; }
-/* three buttons in a row: let them shrink to fit */
-.actions .btn { min-width: 0; flex: 0 1 auto; padding: 2cqh 4.5cqw; letter-spacing: 0.18em; white-space: nowrap; }
-.actions { gap: 2.6cqw; padding: 0 4cqw; }
+.actions {
+  position: absolute; left: 0; right: 0; bottom: 6cqh; padding: 0 4cqw;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 2cqh 2.6cqw;
+}
+/* buttons keep their natural width (no squeezing); a row wraps instead of overflowing */
+.actions .btn { min-width: 22cqw; flex: 0 0 auto; padding: 2cqh 4cqw; }
+/* screens with Start over: main buttons on one row, Start over smaller underneath */
+.actions.stacked { flex-direction: column; align-items: center; bottom: 3.5cqh; }
+.actions .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 2cqh 2.6cqw; }
+.btn.start-over {
+  min-width: 0; padding: 1.3cqh 4cqw; font-size: min(1.6cqh, 2.2cqw);
+  background: transparent; color: var(--ivory); border: 0.25cqh solid rgba(244, 234, 216, 0.6); box-shadow: none;
+}
 /* "Send to my phone" only shows where the iPad can share files */
 .share-btn { display: none; }
-.can-share .share-btn { display: inline-block; }
+.can-share .share-btn { display: inline-flex; }
 .can-share #reviewShare.strip-mode { display: none; }
 .printing-card .share-btn { margin-bottom: 2cqh; }
 
@@ -259,7 +271,7 @@ canvas.wood { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 
 /* ---------- design picker ---------- */
 .design-layout {
-  position: absolute; left: 6cqw; right: 6cqw; top: 15cqh; bottom: 17cqh;
+  position: absolute; left: 6cqw; right: 6cqw; top: 15cqh; bottom: 21cqh;
   display: flex; align-items: center; justify-content: center; gap: 6cqw;
 }
 .strip-preview { height: 100%; display: flex; align-items: center; }
@@ -277,10 +289,10 @@ canvas.wood { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 /* ---------- print preview + instructions ---------- */
 #printPreview { background: var(--wall); }
 .pp-body {
-  position: absolute; left: 6cqw; right: 6cqw; top: 14cqh; bottom: 17cqh;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3cqh;
+  position: absolute; left: 6cqw; right: 6cqw; top: 13cqh; bottom: 21cqh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.6cqh;
 }
-.pp-sheet { height: 46cqh; aspect-ratio: 2 / 3; background: #fff; border: 0.4cqh solid var(--silver); box-shadow: 0 1cqh 0 rgba(30, 5, 10, 0.35); }
+.pp-sheet { height: 40cqh; aspect-ratio: 2 / 3; background: #fff; border: 0.4cqh solid var(--silver); box-shadow: 0 1cqh 0 rgba(30, 5, 10, 0.35); }
 .pp-sheet img { width: 100%; height: 100%; display: block; }
 .pp-steps {
   margin: 0; padding: 2.2cqh 4cqw 2.2cqh 9cqw; width: min(84cqw, 64cqh);
