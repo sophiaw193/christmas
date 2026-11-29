@@ -33,18 +33,31 @@ const Render = (() => {
 
   /* Small repeating patterns (seeded, so every print matches).
      Stars and sparkles skip the area under the photos where the headline sits. */
-  function drawPattern(x, d, textZone) {
+  function drawPattern(x, d, textLayer) {
     let seed = 1225;
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const col = d.patternColor || '#f4ead8';
-    const inText = (px, py, pad) => px > textZone.x0 - pad && px < textZone.x1 + pad && py > textZone.y0 - pad && py < textZone.y1;
+    // true if any lettering is within `pad` px of (px, py)
+    const ink = textLayer.getContext('2d').getImageData(0, 0, STRIP_W, STRIP_H).data;
+    const inkAt = (px, py) => {
+      px = Math.round(px); py = Math.round(py);
+      return px >= 0 && py >= 0 && px < STRIP_W && py < STRIP_H && ink[(py * STRIP_W + px) * 4 + 3] > 20;
+    };
+    const inText = (px, py, pad) => {
+      if (inkAt(px, py)) return true;
+      for (const rr of [pad * 0.5, pad]) for (let k = 0; k < 16; k++) {
+        const a = (k / 16) * Math.PI * 2;
+        if (inkAt(px + Math.cos(a) * rr, py + Math.sin(a) * rr)) return true;
+      }
+      return false;
+    };
 
     if (d.pattern === 'dots') {
       const step = 80, r = 5.5;
       x.fillStyle = col;
       for (let row = 0, y = 18; y < STRIP_H + step; y += step / 2, row++) {
         for (let px = (row % 2 ? step / 2 : 0) + 20; px < STRIP_W + step; px += step) {
-          if (inText(px, y, 10)) continue;
+          if (inText(px, y, r + 10)) continue;
           x.beginPath(); x.arc(px, y, r, 0, Math.PI * 2); x.fill();
         }
       }
@@ -58,7 +71,7 @@ const Render = (() => {
         for (let gx = 0; gx < STRIP_W + step; gx += step) {
           const px = gx + (rnd() - 0.5) * step * 0.8, py = gy + (rnd() - 0.5) * step * 0.8;
           const size = 14 + rnd() * 4, rot = rnd() * Math.PI * 2;
-          if (inText(px, py, 18)) continue;
+          if (inText(px, py, size + 8)) continue;
           x.save(); x.translate(px, py); x.rotate(rot); x.beginPath();
           for (let i = 0; i <= 5; i++) {
             const a = -Math.PI / 2 + i * (Math.PI * 4 / 5), w = 1 + (rnd() - 0.5) * 0.18;
@@ -77,7 +90,7 @@ const Render = (() => {
         for (let gx = 40; gx < STRIP_W + step; gx += step) {
           const px = gx + (rnd() - 0.5) * step * 0.7, py = gy + (rnd() - 0.5) * step * 0.7;
           const size = [16, 21, 29][Math.floor(rnd() * 3)];
-          if (inText(px, py, size + 6)) continue;
+          if (inText(px, py, size * 0.7 + 8)) continue;
           const g = x.createLinearGradient(px - size, py - size, px + size, py + size);
           g.addColorStop(0, d.patternLight || '#e9d48c'); g.addColorStop(1, col);
           x.fillStyle = g;
@@ -340,64 +353,8 @@ const Render = (() => {
   }
 
   /* One 2x6 strip from three square photo canvases. */
-  /* opts.holeGuide = false leaves off the hole-punch circle (on-screen preview, phone copy). */
-  function strip(photos, design, opts) {
-    const holeGuide = !opts || opts.holeGuide !== false;
-    const c = document.createElement('canvas');
-    c.width = STRIP_W; c.height = STRIP_H;
-    const x = c.getContext('2d');
-
-    // frame size (photos stay 450 px; the frame around and between them is `g` px)
-    const g = design.borderWidth == null ? GAP : design.borderWidth;
-    const FRAME_W = PHOTO + g * 2, FRAME_H = PHOTO * 3 + g * 4, FRAME_X = (STRIP_W - FRAME_W) / 2;
-
-    x.fillStyle = design.background;
-    x.fillRect(0, 0, STRIP_W, STRIP_H);
-    if (design.plaid) drawPlaid(x, design.plaid);
-    if (design.lights) drawLights(x);
-    if (design.pattern) drawPattern(x, design, { x0: FRAME_X, x1: FRAME_X + FRAME_W, y0: TOP + FRAME_H, y1: STRIP_H });
-    if (design.stripe) {
-      // Stripes are centred on the strip and sized so the frame's left and right edges
-      // land in the middle of a stripe, never on a stripe edge (which looks uneven).
-      const half = FRAME_W / 2;
-      const w = half / Math.max(1, Math.round(half / (design.stripeWidth || 30)));
-      const cx = STRIP_W / 2, k0 = Math.ceil(cx / w / 2) * 2 + 2;
-      x.fillStyle = design.stripe;
-      for (let k = -k0; k <= k0; k += 2) x.fillRect(cx + k * w - w / 2, 0, w, STRIP_H);
-    }
-
-    // hole-punch guide, centred 75 px from the top (box colour on boxed designs so it shows on stripes)
-    if (holeGuide) {
-      x.strokeStyle = design.label || design.text;
-      x.globalAlpha = 0.55;
-      x.lineWidth = 2;
-      x.beginPath(); x.arc(STRIP_W / 2, 75, 12, 0, Math.PI * 2); x.stroke();
-      x.globalAlpha = 1;
-    }
-
-    // frame + photos
-    x.fillStyle = design.border;
-    x.fillRect(FRAME_X, TOP, FRAME_W, FRAME_H);
-    photos.forEach((p, i) => {
-      x.drawImage(p, FRAME_X + g, TOP + g + i * (PHOTO + g), PHOTO, PHOTO);
-    });
-
-    // optional ribbon + bow resting on the top edge of the frame
-    if (design.ribbon) {
-      if (design.bowImage) drawArtBow(x, design, TOP);
-      else if (design.bowStyle === 'painted') drawPaintedBow(x, design, TOP + g);
-      else drawBow(x, design.ribbon, design.ribbonShade || design.ribbon, TOP + g);
-    }
-
-    // footer: headline + year, placed in proportion to the space left below the frame
-    const footTop = TOP + FRAME_H;            // 1572 with the default 18 px frame
-    const footH = STRIP_H - footTop;          // 228 with the default frame
-    // optional box behind the text, as wide as the frame
-    const boxTop = footTop + 16, boxH = footH - 32;
-    if (design.label) {
-      x.fillStyle = design.label;
-      x.fillRect(FRAME_X, boxTop, FRAME_W, boxH);
-    }
+  /* Headline + year, drawn on their own layer so patterns can keep a small gap around the letters. */
+  function drawFooterText(x, design, FRAME_W, footTop, footH, boxTop, boxH) {
     x.fillStyle = design.text;
     x.textBaseline = 'alphabetic';
     // a "/" or line break in the headline splits it onto two lines
@@ -434,6 +391,70 @@ const Render = (() => {
     }
     x.font = `600 34px ${NUMS}`;
     spaced(x, CONFIG.year, STRIP_W / 2, yearY, 12);
+  }
+
+  /* opts.holeGuide = false leaves off the hole-punch circle (on-screen preview, phone copy). */
+  function strip(photos, design, opts) {
+    const holeGuide = !opts || opts.holeGuide !== false;
+    const c = document.createElement('canvas');
+    c.width = STRIP_W; c.height = STRIP_H;
+    const x = c.getContext('2d');
+
+    // frame size (photos stay 450 px; the frame around and between them is `g` px)
+    const g = design.borderWidth == null ? GAP : design.borderWidth;
+    const FRAME_W = PHOTO + g * 2, FRAME_H = PHOTO * 3 + g * 4, FRAME_X = (STRIP_W - FRAME_W) / 2;
+
+    // footer geometry + the headline/year layer (drawn onto the strip near the end)
+    const footTop = TOP + FRAME_H, footH = STRIP_H - footTop;
+    const boxTop = footTop + 16, boxH = footH - 32;
+    const textLayer = document.createElement('canvas');
+    textLayer.width = STRIP_W; textLayer.height = STRIP_H;
+    drawFooterText(textLayer.getContext('2d'), design, FRAME_W, footTop, footH, boxTop, boxH);
+
+    x.fillStyle = design.background;
+    x.fillRect(0, 0, STRIP_W, STRIP_H);
+    if (design.plaid) drawPlaid(x, design.plaid);
+    if (design.lights) drawLights(x);
+    if (design.pattern) drawPattern(x, design, textLayer);
+    if (design.stripe) {
+      // Stripes are centred on the strip and sized so the frame's left and right edges
+      // land in the middle of a stripe, never on a stripe edge (which looks uneven).
+      const half = FRAME_W / 2;
+      const w = half / Math.max(1, Math.round(half / (design.stripeWidth || 30)));
+      const cx = STRIP_W / 2, k0 = Math.ceil(cx / w / 2) * 2 + 2;
+      x.fillStyle = design.stripe;
+      for (let k = -k0; k <= k0; k += 2) x.fillRect(cx + k * w - w / 2, 0, w, STRIP_H);
+    }
+
+    // hole-punch guide, centred 75 px from the top (box colour on boxed designs so it shows on stripes)
+    if (holeGuide) {
+      x.strokeStyle = design.label || design.text;
+      x.globalAlpha = 0.55;
+      x.lineWidth = 2;
+      x.beginPath(); x.arc(STRIP_W / 2, 75, 12, 0, Math.PI * 2); x.stroke();
+      x.globalAlpha = 1;
+    }
+
+    // frame + photos
+    x.fillStyle = design.border;
+    x.fillRect(FRAME_X, TOP, FRAME_W, FRAME_H);
+    photos.forEach((p, i) => {
+      x.drawImage(p, FRAME_X + g, TOP + g + i * (PHOTO + g), PHOTO, PHOTO);
+    });
+
+    // optional ribbon + bow resting on the top edge of the frame
+    if (design.ribbon) {
+      if (design.bowImage) drawArtBow(x, design, TOP);
+      else if (design.bowStyle === 'painted') drawPaintedBow(x, design, TOP + g);
+      else drawBow(x, design.ribbon, design.ribbonShade || design.ribbon, TOP + g);
+    }
+
+    // optional box behind the text, as wide as the frame
+    if (design.label) {
+      x.fillStyle = design.label;
+      x.fillRect(FRAME_X, boxTop, FRAME_W, boxH);
+    }
+    x.drawImage(textLayer, 0, 0);
     return c;
   }
 
