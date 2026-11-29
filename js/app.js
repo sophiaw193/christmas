@@ -22,6 +22,7 @@
     document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('active', s.id === id));
     state.screen = id;
     activity();
+    if (id === 'home') Home.refresh();   // redraw the curtains if the screen size changed while away
   }
 
   function goHome() {
@@ -203,7 +204,7 @@
     state.design = i;
     document.querySelectorAll('.design-opt').forEach((b, j) => b.classList.toggle('selected', j === i));
     const d = CONFIG.designs[i];
-    const s = Render.strip(state.photos, d, { holeGuide: false });   // print sheet keeps the hole-punch guide
+    const s = Render.strip(state.photos, d);
     const pv = $('stripPreview');
     pv.width = s.width; pv.height = s.height;
     pv.getContext('2d').drawImage(s, 0, 0);

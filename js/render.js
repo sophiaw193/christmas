@@ -393,9 +393,7 @@ const Render = (() => {
     spaced(x, CONFIG.year, STRIP_W / 2, yearY, 12);
   }
 
-  /* opts.holeGuide = false leaves off the hole-punch circle (on-screen preview, phone copy). */
-  function strip(photos, design, opts) {
-    const holeGuide = !opts || opts.holeGuide !== false;
+  function strip(photos, design) {
     const c = document.createElement('canvas');
     c.width = STRIP_W; c.height = STRIP_H;
     const x = c.getContext('2d');
@@ -424,15 +422,6 @@ const Render = (() => {
       const cx = STRIP_W / 2, k0 = Math.ceil(cx / w / 2) * 2 + 2;
       x.fillStyle = design.stripe;
       for (let k = -k0; k <= k0; k += 2) x.fillRect(cx + k * w - w / 2, 0, w, STRIP_H);
-    }
-
-    // hole-punch guide, centred 75 px from the top (box colour on boxed designs so it shows on stripes)
-    if (holeGuide) {
-      x.strokeStyle = design.label || design.text;
-      x.globalAlpha = 0.55;
-      x.lineWidth = 2;
-      x.beginPath(); x.arc(STRIP_W / 2, 75, 12, 0, Math.PI * 2); x.stroke();
-      x.globalAlpha = 1;
     }
 
     // frame + photos

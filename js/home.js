@@ -1,5 +1,7 @@
-/* Home screen: paints the flat graphic art (curtains, wood). */
-(() => {
+/* Home screen: paints the flat graphic art (curtains, wood).
+   Only paints while the home screen is visible (a hidden screen measures 0x0, which
+   would leave the curtains as a flat smear); Home.refresh() repaints when it's shown again. */
+const Home = (() => {
   function fit(cv, maxScale) {
     const r = cv.getBoundingClientRect();
     const s = Math.min(window.devicePixelRatio || 1, maxScale);
@@ -13,7 +15,13 @@
   const TIE = 0.66;
   const tied = (t) => (t < TIE ? 1 - 0.64 * ease(t / TIE) : 0.36 + 0.3 * (1 - Math.pow(1 - (t - TIE) / (1 - TIE), 2)));
 
+  let painted = '';   // size the art was last painted at
   function paint() {
+    const home = document.getElementById('home');
+    if (!home.classList.contains('active') || !home.offsetWidth) return;   // hidden: paint later
+    const size = home.offsetWidth + 'x' + home.offsetHeight;
+    if (size === painted) return;
+    painted = size;
     document.querySelectorAll('canvas.curtain').forEach((cv) => {
       fit(cv, 2);
       const right = cv.dataset.side === 'right';
@@ -31,4 +39,5 @@
   let resizeT;
   window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(paint, 200); });
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(paint);
+  return { refresh: paint };
 })();
