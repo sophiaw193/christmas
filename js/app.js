@@ -52,7 +52,6 @@
   }
 
   function resetStage() {
-    $('shotLabel').textContent = '';
     $('count').textContent = '';
     $('viewfinder').classList.remove('frozen');
   }
@@ -116,7 +115,6 @@
 
     for (let i = 0; i < n; i++) {
       $('viewfinder').classList.remove('frozen');
-      $('shotLabel').textContent = n > 1 ? `Photo ${i + 1}` : 'Center yourself in the square';
       await wait(1100);
       if (!alive()) return;
 
