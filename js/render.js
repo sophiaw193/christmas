@@ -31,6 +31,66 @@ const Render = (() => {
     ]).catch(() => {});
   }
 
+  /* Small repeating patterns (seeded, so every print matches).
+     Stars and sparkles skip the area under the photos where the headline sits. */
+  function drawPattern(x, d, textZone) {
+    let seed = 1225;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const col = d.patternColor || '#f4ead8';
+    const inText = (px, py, pad) => px > textZone.x0 - pad && px < textZone.x1 + pad && py > textZone.y0 - pad && py < textZone.y1;
+
+    if (d.pattern === 'dots') {
+      const step = 80, r = 5.5;
+      x.fillStyle = col;
+      for (let row = 0, y = 18; y < STRIP_H + step; y += step / 2, row++) {
+        for (let px = (row % 2 ? step / 2 : 0) + 20; px < STRIP_W + step; px += step) {
+          if (inText(px, y, 10)) continue;
+          x.beginPath(); x.arc(px, y, r, 0, Math.PI * 2); x.fill();
+        }
+      }
+    }
+
+    if (d.pattern === 'stars') {
+      // hand-drawn doodle stars: one continuous five-point line, slightly wobbly
+      x.strokeStyle = col; x.lineWidth = 2.6; x.lineJoin = 'round'; x.lineCap = 'round';
+      const step = 78;
+      for (let gy = 0; gy < STRIP_H + step; gy += step) {
+        for (let gx = 0; gx < STRIP_W + step; gx += step) {
+          const px = gx + (rnd() - 0.5) * step * 0.8, py = gy + (rnd() - 0.5) * step * 0.8;
+          const size = 14 + rnd() * 4, rot = rnd() * Math.PI * 2;
+          if (inText(px, py, 18)) continue;
+          x.save(); x.translate(px, py); x.rotate(rot); x.beginPath();
+          for (let i = 0; i <= 5; i++) {
+            const a = -Math.PI / 2 + i * (Math.PI * 4 / 5), w = 1 + (rnd() - 0.5) * 0.18;
+            const X = Math.cos(a) * size * w, Y = Math.sin(a) * size * w;
+            i ? x.lineTo(X, Y) : x.moveTo(X, Y);
+          }
+          x.stroke(); x.restore();
+        }
+      }
+    }
+
+    if (d.pattern === 'sparkles') {
+      // four-point sparkles in a few sizes, gold with a lighter centre line
+      const step = 125;
+      for (let gy = 40; gy < STRIP_H + step; gy += step) {
+        for (let gx = 40; gx < STRIP_W + step; gx += step) {
+          const px = gx + (rnd() - 0.5) * step * 0.7, py = gy + (rnd() - 0.5) * step * 0.7;
+          const size = [16, 21, 29][Math.floor(rnd() * 3)];
+          if (inText(px, py, size + 6)) continue;
+          const g = x.createLinearGradient(px - size, py - size, px + size, py + size);
+          g.addColorStop(0, d.patternLight || '#e9d48c'); g.addColorStop(1, col);
+          x.fillStyle = g;
+          const w = size * 0.18;
+          x.beginPath();
+          x.moveTo(px, py - size); x.quadraticCurveTo(px + w, py - w, px + size * 0.62, py);
+          x.quadraticCurveTo(px + w, py + w, px, py + size); x.quadraticCurveTo(px - w, py + w, px - size * 0.62, py);
+          x.quadraticCurveTo(px - w, py - w, px, py - size); x.fill();
+        }
+      }
+    }
+  }
+
   /* Strings of Christmas lights looping across the strip (seeded, so every print matches).
      Each string is a smooth curve through a few points; bulbs alternate sides of the wire. */
   function drawLights(x) {
@@ -295,6 +355,7 @@ const Render = (() => {
     x.fillRect(0, 0, STRIP_W, STRIP_H);
     if (design.plaid) drawPlaid(x, design.plaid);
     if (design.lights) drawLights(x);
+    if (design.pattern) drawPattern(x, design, { x0: FRAME_X, x1: FRAME_X + FRAME_W, y0: TOP + FRAME_H, y1: STRIP_H });
     if (design.stripe) {
       // Stripes are centred on the strip and sized so the frame's left and right edges
       // land in the middle of a stripe, never on a stripe edge (which looks uneven).

@@ -14,6 +14,7 @@ const CONFIG = {
   //   text       : colour of the headline and year
   //   stripeWidth: (optional) approximate stripe width in px (adjusted so stripes sit evenly around the frame)
   //   label      : (optional) colour of a box behind the text (handy on stripes)
+  //   pattern    : (optional) 'dots', 'stars' or 'sparkles' over the background, in patternColor
   //   lights     : (optional) true = strings of coloured Christmas lights over the background
   //   plaid      : (optional) tartan pattern: one repeat of [colour, width in px, optional opacity]
   //   ribbon     : (optional) colour of a flat ribbon + bow tied across the top of the frame
@@ -29,7 +30,7 @@ const CONFIG = {
     { name: 'Burgundy & Pink Stripes', background: '#9e6670', stripe: '#5c1a26', stripeWidth: 32, border: '#111111', borderWidth: 6, text: '#ffffff', headline: 'Merry / Christmas' },
     { name: 'White with Bow',        background: '#ffffff', border: '#111111', borderWidth: 6, text: '#a1262a', headline: 'Merry / Christmas',
       ribbon: '#a1262a', bowImage: 'assets/bow.png', bowWidth: 230, bowKnot: [0.49, 0.19] },
-    { name: 'Christmas Lights',      background: '#1e6b42', lights: true, border: '#111111', borderWidth: 6, text: '#f4ead8', headline: 'Merry / Christmas' },
+    { name: 'Christmas Lights',      background: '#165233', lights: true, border: '#111111', borderWidth: 6, text: '#f4ead8', headline: 'Merry / Christmas' },
     { name: 'Plaid',                 background: '#243128', border: '#111111', borderWidth: 6, text: '#f4ead8', headline: 'Merry / Christmas',
       plaid: [['#243128', 34], ['#d8ccaa', 3, 0.8], ['#243128', 34], ['#6e1013', 16], ['#141414', 4], ['#7a1215', 28], ['#141414', 4],
               ['#6e1013', 16], ['#243128', 30], ['#15283a', 10], ['#243128', 30]] },
