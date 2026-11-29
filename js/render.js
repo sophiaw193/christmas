@@ -228,7 +228,9 @@ const Render = (() => {
   }
 
   /* One 2x6 strip from three square photo canvases. */
-  function strip(photos, design) {
+  /* opts.holeGuide = false leaves off the hole-punch circle (on-screen preview, phone copy). */
+  function strip(photos, design, opts) {
+    const holeGuide = !opts || opts.holeGuide !== false;
     const c = document.createElement('canvas');
     c.width = STRIP_W; c.height = STRIP_H;
     const x = c.getContext('2d');
@@ -251,11 +253,13 @@ const Render = (() => {
     }
 
     // hole-punch guide, centred 75 px from the top (box colour on boxed designs so it shows on stripes)
-    x.strokeStyle = design.label || design.text;
-    x.globalAlpha = 0.55;
-    x.lineWidth = 2;
-    x.beginPath(); x.arc(STRIP_W / 2, 75, 12, 0, Math.PI * 2); x.stroke();
-    x.globalAlpha = 1;
+    if (holeGuide) {
+      x.strokeStyle = design.label || design.text;
+      x.globalAlpha = 0.55;
+      x.lineWidth = 2;
+      x.beginPath(); x.arc(STRIP_W / 2, 75, 12, 0, Math.PI * 2); x.stroke();
+      x.globalAlpha = 1;
+    }
 
     // frame + photos
     x.fillStyle = design.border;
