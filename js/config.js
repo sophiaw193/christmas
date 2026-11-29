@@ -23,8 +23,7 @@ const CONFIG = {
   // Square (ornament frame) photo size, in inches. Two copies print on one 4x6 sheet.
   squareSizeInches: 2,
 
-  countdownSeconds: 3,        // 3… 2… 1… for each photo
-  pauseBetweenShotsSeconds: 3, // time to change poses in strip mode
+  countdownSeconds: 5,        // 5… 4… 3… 2… 1… before every photo
   idleSeconds: 60,            // go back to the home screen after this much inactivity
   printingScreenSeconds: 20,  // how long "Your photo is printing" stays up after the print dialog closes
 

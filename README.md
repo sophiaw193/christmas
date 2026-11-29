@@ -12,7 +12,7 @@ Everything you'd want to change is in **`js/config.js`**:
 | `headline`, `year` | Text under the photos on the strip ("Merry Christmas", "2026") |
 | `designs` | The strip designs, with colors and an optional `headline` for each one |
 | `squareSizeInches` | Size of the square ornament photo (default 2) |
-| `countdownSeconds`, `pauseBetweenShotsSeconds` | Countdown length, and the gap between strip poses |
+| `countdownSeconds` | Countdown before every photo (default 5) |
 | `idleSeconds` | Return to the home screen after this much inactivity (default 60) |
 | `printingScreenSeconds` | How long "Your photo is printing" stays up after the print dialog closes |
 | `mirrorPhotos` | Make prints match the mirrored preview (default on) |

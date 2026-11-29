@@ -53,9 +53,7 @@
 
   function resetStage() {
     $('shotLabel').textContent = '';
-    $('dots').innerHTML = '';
     $('count').textContent = '';
-    $('hint').style.visibility = 'hidden';
     $('viewfinder').classList.remove('frozen');
   }
 
@@ -64,9 +62,9 @@
     state.photos = [];
     resetStage();
     $('instrTitle').textContent = mode === 'strip' ? 'Photo Strip' : 'Square';
-    $('instrText').textContent = mode === 'strip'
-      ? '3 photos will be taken. Strike a new pose for each one. Watch the countdown and look at the camera.'
-      : '1 photo will be taken. Center yourself in the square.';
+    $('instrText').innerHTML = mode === 'strip'
+      ? '<span class="num">3</span> photos'
+      : '<span class="num">1</span> photo will be taken. Center yourself in the square.';
     $('curtains').classList.remove('open');
     $('instructions').classList.remove('hide');
     $('cameraError').hidden = true;
@@ -110,22 +108,15 @@
     c.classList.add('tick');
   }
 
-  function setDots(n, done) {
-    $('dots').innerHTML = n > 1 ? Array.from({ length: n }, (_, i) => `<i class="${i < done ? 'on' : ''}"></i>`).join('') : '';
-  }
-
   async function runShots(token) {
     const n = state.mode === 'strip' ? 3 : 1;
     const alive = () => token === state.seq;
     state.capturing = true;
     state.photos = [];
-    $('hint').style.visibility = 'visible';
 
     for (let i = 0; i < n; i++) {
       $('viewfinder').classList.remove('frozen');
-      $('shotLabel').textContent = n > 1 ? `Photo ${i + 1} of ${n}` : 'Center yourself in the square';
-      $('hint').textContent = 'Look at the camera';
-      setDots(n, i);
+      $('shotLabel').textContent = n > 1 ? `Photo ${i + 1}` : 'Center yourself in the square';
       await wait(1100);
       if (!alive()) return;
 
@@ -141,17 +132,11 @@
       flash();
       Sound.shutter();
       state.photos.push(photo);
-      setDots(n, i + 1);
       $('freeze').src = photo.toDataURL('image/jpeg', 0.85);
       $('viewfinder').classList.add('frozen');
 
       if (i < n - 1) {
-        await wait(1000);
-        if (!alive()) return;
-        $('viewfinder').classList.remove('frozen');
-        $('shotLabel').textContent = 'Strike a new pose!';
-        $('hint').textContent = `Photo ${i + 2} is next`;
-        await wait(Math.max(0, CONFIG.pauseBetweenShotsSeconds * 1000 - 1100));
+        await wait(1200);           // show the shot for a moment, then on to the next
         if (!alive()) return;
       }
     }

@@ -183,6 +183,7 @@ canvas.wood { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 .card.hide { opacity: 0; transform: translate(-50%, -46%); pointer-events: none; }
 .card-face { padding: 5cqh 7cqw 4cqh; display: flex; flex-direction: column; align-items: center; text-align: center; }
 .card-title { font-family: var(--script); font-size: min(6.4cqh, 9cqw); line-height: 1.2; }
+.num { font-family: var(--nums); }
 .card-text { font-size: min(2.5cqh, 3.4cqw); line-height: 1.45; margin: 2.2cqh 0 3.6cqh; font-weight: 500; }
 
 .btn {
@@ -206,9 +207,6 @@ canvas.wood { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 /* ---------- booth / camera ---------- */
 .stage-top { position: absolute; top: 4cqh; left: 0; right: 0; text-align: center; color: var(--ivory); }
 .stage-label { font-family: var(--script); font-size: min(5.6cqh, 8cqw); line-height: 1.2; min-height: 1.2em; }
-.dots { display: flex; justify-content: center; gap: 1.6cqw; margin-top: 0.8cqh; }
-.dots i { width: 1.4cqw; height: 1.4cqw; border-radius: 50%; border: 0.25cqw solid var(--ivory); }
-.dots i.on { background: var(--ivory); }
 
 .viewfinder {
   --vf: min(84cqw, 60cqh);
@@ -233,10 +231,6 @@ canvas.wood { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 }
 .count.tick { animation: tick 0.9s ease-out; }
 @keyframes tick { 0% { opacity: 0; transform: scale(1.35); } 15% { opacity: 1; transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: scale(0.92); } }
-.stage-hint {
-  position: absolute; left: 0; right: 0; top: calc(15cqh + min(84cqw, 60cqh) + 3cqh); text-align: center;
-  color: var(--ivory); font-size: min(2.2cqh, 3cqw); letter-spacing: 0.2em; text-transform: uppercase; font-weight: 600;
-}
 
 .curtains { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
 .curtains .half {
