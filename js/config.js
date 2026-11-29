@@ -17,12 +17,15 @@ const CONFIG = {
   //   plaid      : (optional) tartan pattern: one repeat of [colour, width in px, optional opacity]
   //   ribbon     : (optional) colour of a flat ribbon + bow tied across the top of the frame
   //   ribbonShade: (optional) darker colour for the bow's folds and knot
+  //   ribbonLight: (optional) lighter streak colour for the painted bow
+  //   bowStyle   : (optional) 'painted' for a hand-painted bow; otherwise a flat one
   //   headline   : (optional) a different headline just for this design; use " / " to split it onto two lines
   designs: [
     { name: 'Ivory',                 background: '#f6efe1', border: '#111111', borderWidth: 6, text: '#6e1020', headline: 'Merry / Christmas' },
     { name: 'Burgundy',              background: '#6e1020', border: '#f4ead8', borderWidth: 6, text: '#f4ead8', headline: 'Merry / Christmas' },
     { name: 'Burgundy & Pink Stripes', background: '#9e6670', stripe: '#5c1a26', stripeWidth: 32, border: '#ffffff', borderWidth: 6, text: '#ffffff', headline: 'Merry / Christmas' },
-    { name: 'White with Bow',        background: '#ffffff', border: '#111111', borderWidth: 6, text: '#6e1f2a', headline: 'Merry / Christmas', ribbon: '#6e1f2a', ribbonShade: '#521520' },
+    { name: 'White with Bow',        background: '#ffffff', border: '#111111', borderWidth: 6, text: '#a3222a', headline: 'Merry / Christmas',
+      ribbon: '#bf2c33', ribbonLight: '#e06a6e', ribbonShade: '#9e1f27', bowStyle: 'painted' },
     { name: 'Forest Green',          background: '#1f3b2c', border: '#efe6d2', borderWidth: 6, text: '#efe6d2', headline: 'Merry / Christmas' },
     { name: 'Plaid',                 background: '#243128', border: '#f4ead8', borderWidth: 6, text: '#f4ead8', headline: 'Merry / Christmas',
       plaid: [['#243128', 34], ['#d8ccaa', 3, 0.8], ['#243128', 34], ['#6e1013', 16], ['#141414', 4], ['#7a1215', 28], ['#141414', 4],

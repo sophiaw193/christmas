@@ -38,6 +38,60 @@ const Render = (() => {
     x.globalAlpha = 1;
   }
 
+  /* Hand-painted ribbon + bow: open loops and wavy tails built from several soft,
+     slightly offset brush passes plus thin light/dark streaks. Seeded, so every
+     print looks the same. Drawn on its own layer, then placed on the strip. */
+  function drawPaintedBow(x, d, bandBottom) {
+    const H = 380, top = bandBottom - 200;
+    const off = document.createElement('canvas');
+    off.width = STRIP_W; off.height = H;
+    const o = off.getContext('2d');
+    const cx = STRIP_W / 2, cy = 190;
+    let seed = 7;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+    const band = (c) => { c.moveTo(-10, cy + 1); c.bezierCurveTo(150, cy - 3, 450, cy + 3, STRIP_W + 10, cy - 1); };
+    const loopL = (c) => { c.moveTo(cx - 16, cy - 8); c.bezierCurveTo(cx - 60, cy - 66, cx - 140, cy - 72, cx - 142, cy - 28); c.bezierCurveTo(cx - 144, cy + 10, cx - 76, cy + 16, cx - 16, cy + 6); };
+    const loopR = (c) => { c.moveTo(cx + 16, cy - 8); c.bezierCurveTo(cx + 66, cy - 76, cx + 148, cy - 78, cx + 149, cy - 34); c.bezierCurveTo(cx + 150, cy + 8, cx + 78, cy + 16, cx + 16, cy + 6); };
+    const tailL = (c) => { c.moveTo(cx - 10, cy + 10); c.bezierCurveTo(cx - 22, cy + 44, cx - 28, cy + 74, cx - 60, cy + 112); };
+    const tailR = (c) => { c.moveTo(cx + 10, cy + 10); c.bezierCurveTo(cx + 28, cy + 40, cx + 50, cy + 60, cx + 54, cy + 88); c.bezierCurveTo(cx + 56, cy + 98, cx + 53, cy + 108, cx + 57, cy + 120); };
+
+    const paint = (build, w) => {
+      o.lineCap = 'butt'; o.lineJoin = 'round';
+      for (let i = 0; i < 4; i++) {           // soft body
+        o.save(); o.translate((rnd() - 0.5) * 2.4, (rnd() - 0.5) * 2.4);
+        o.beginPath(); build(o);
+        o.strokeStyle = d.ribbon; o.globalAlpha = 0.55; o.lineWidth = w * (0.86 + rnd() * 0.18); o.stroke();
+        o.restore();
+      }
+      for (let i = 0; i < 10; i++) {          // brush streaks
+        o.save(); const k = (rnd() - 0.5) * w * 0.5; o.translate(k * 0.35, k);
+        o.beginPath(); build(o);
+        o.strokeStyle = rnd() < 0.45 ? d.ribbonLight : d.ribbonShade;
+        o.globalAlpha = 0.12 + rnd() * 0.16; o.lineWidth = 1.5 + rnd() * 3.5; o.stroke();
+        o.restore();
+      }
+      o.globalAlpha = 1;
+    };
+    paint(band, 20);
+    paint(tailL, 30);
+    paint(tailR, 30);
+    paint(loopL, 28);
+    paint(loopR, 28);
+    // knot
+    o.save(); o.translate(cx, cy - 2); o.rotate(-0.06);
+    for (let i = 0; i < 3; i++) {
+      o.globalAlpha = 0.6; o.fillStyle = d.ribbon;
+      o.beginPath(); o.roundRect(-21 + (rnd() - 0.5) * 2, -19 + (rnd() - 0.5) * 2, 42, 37, 7); o.fill();
+    }
+    for (let i = 0; i < 6; i++) {
+      o.globalAlpha = 0.2 + rnd() * 0.2; o.strokeStyle = rnd() < 0.5 ? d.ribbonLight : d.ribbonShade; o.lineWidth = 1 + rnd() * 2;
+      const yy = -14 + rnd() * 28; o.beginPath(); o.moveTo(-18, yy); o.lineTo(18, yy + (rnd() - 0.5) * 4); o.stroke();
+    }
+    o.restore();
+    x.drawImage(off, 0, top);
+  }
+
   /* Flat ribbon + bow (prints cleanly). One band runs edge to edge with its bottom
      on y = bandBottom; the bow sits in the middle with two short tails. */
   function drawBow(x, color, shade, bandBottom) {
@@ -126,7 +180,10 @@ const Render = (() => {
     });
 
     // optional ribbon + bow resting on the top edge of the frame
-    if (design.ribbon) drawBow(x, design.ribbon, design.ribbonShade || design.ribbon, TOP + g);
+    if (design.ribbon) {
+      if (design.bowStyle === 'painted') drawPaintedBow(x, design, TOP + g);
+      else drawBow(x, design.ribbon, design.ribbonShade || design.ribbon, TOP + g);
+    }
 
     // footer: headline + year, placed in proportion to the space left below the frame
     const footTop = TOP + FRAME_H;            // 1572 with the default 18 px frame
