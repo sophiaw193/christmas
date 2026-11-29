@@ -15,6 +15,8 @@
     seq: 0,
     lastActivity: Date.now(),
     printTimer: null,
+    shareFile: null,
+    sharing: false,
   };
 
   /* ---------- screens ---------- */
@@ -30,6 +32,7 @@
     clearTimeout(state.printTimer);
     Camera.stop($('video'));
     state.photos = [];
+    state.shareFile = null;
     $('reviewPhotos').innerHTML = '';
     $('freeze').removeAttribute('src');
     $('viewfinder').classList.remove('frozen');
@@ -161,7 +164,11 @@
     box.appendChild(wrap);
     $('reviewNext').textContent = state.mode === 'strip' ? 'Choose a design' : 'Print';
     $('reviewTitle').textContent = state.mode === 'strip' ? 'Your photos' : 'Your photo';
-    if (state.mode === 'square') prepareSheet(Render.squareSheet(state.photos[0]));
+    $('reviewShare').classList.toggle('strip-mode', state.mode === 'strip');
+    if (state.mode === 'square') {
+      prepareSheet(Render.squareSheet(state.photos[0]));
+      prepareShare(state.photos[0], 'christmas-photo.jpg');
+    }
     show('review');
   }
 
@@ -200,6 +207,7 @@
     pv.width = s.width; pv.height = s.height;
     pv.getContext('2d').drawImage(s, 0, 0);
     prepareSheet(Render.stripSheet(state.photos, d));
+    prepareShare(s, 'christmas-photo-strip.jpg');
   }
 
   async function showDesign() {
@@ -217,21 +225,56 @@
   function print() {
     window.print();
     show('printing');
-    clearTimeout(state.printTimer);
     // fallback in case the browser never reports that printing finished
-    state.printTimer = setTimeout(goHome, 90000);
+    homeAfter(90000);
   }
 
   window.addEventListener('afterprint', () => {
     if (state.screen !== 'printing') return;
-    clearTimeout(state.printTimer);
-    state.printTimer = setTimeout(goHome, CONFIG.printingScreenSeconds * 1000);
+    homeAfter(CONFIG.printingScreenSeconds * 1000);
   });
+
+  // Return home after a delay, but never while the share sheet is open.
+  function homeAfter(ms) {
+    clearTimeout(state.printTimer);
+    state.printTimer = setTimeout(function check() {
+      if (state.sharing) { state.printTimer = setTimeout(check, 5000); return; }
+      goHome();
+    }, ms);
+  }
+
+  /* ---------- send to my phone (iPad share sheet → Messages / AirDrop) ---------- */
+  // The file is made ahead of time so the share sheet opens straight from the tap.
+  let shareToken = 0;
+  function prepareShare(canvas, name) {
+    state.shareFile = null;
+    const token = ++shareToken;
+    canvas.toBlob((blob) => {
+      if (token !== shareToken || !blob) return;
+      state.shareFile = new File([blob], name, { type: 'image/jpeg' });
+    }, 'image/jpeg', 0.92);
+  }
+
+  function canShareFiles() {
+    try {
+      return !!(navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.jpg', { type: 'image/jpeg' })] }));
+    } catch (e) { return false; }
+  }
+
+  async function share() {
+    if (!state.shareFile || state.sharing) return;
+    state.sharing = true;
+    try {
+      await navigator.share({ files: [state.shareFile] });
+    } catch (e) { /* guest closed the share sheet */ }
+    state.sharing = false;
+    activity();
+  }
 
   /* ---------- idle → home ---------- */
   function activity() { state.lastActivity = Date.now(); }
   setInterval(() => {
-    const exempt = state.screen === 'home' || state.screen === 'printing' || state.capturing;
+    const exempt = state.screen === 'home' || state.screen === 'printing' || state.capturing || state.sharing;
     if (exempt) { activity(); return; }
     if (Date.now() - state.lastActivity > CONFIG.idleSeconds * 1000) goHome();
   }, 1000);
@@ -263,6 +306,8 @@
   $('designBack').addEventListener('click', () => show('review'));
   $('printStripBtn').addEventListener('click', print);
   $('doneBtn').addEventListener('click', goHome);
+  document.querySelectorAll('.share-btn').forEach((b) => b.addEventListener('click', share));
+  document.body.classList.toggle('can-share', canShareFiles());
 
   buildDesignList();
   Render.fontsReady();

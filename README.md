@@ -44,6 +44,16 @@ Every later push updates the live site within a minute or so. On the iPad, reloa
 5. **Sound:** turn the volume up, and make sure the side switch or Control Center isn't on silent. Sound starts after the first tap.
 6. Mount it in **portrait** on the tripod, and turn on **portrait orientation lock** in Control Center.
 
+## "Send to my phone"
+
+Guests can send their photo strip or square photo to their own phone, before or after printing.
+**Send to my phone** opens the iPad's share sheet. The guest taps **Messages**, types their phone number and taps send. AirDrop also works for iPhones nearby.
+
+- The iPad must be signed in to iMessage (**Settings → Apps → Messages → iMessage** on).
+  Photos are sent from that account, so guests will see the iPad's phone number or email as the sender.
+- Every photo sent stays in the iPad's **Messages** app. After the party, delete those conversations if you don't want to keep them.
+- The button only appears on devices that can share files, which includes iPad Safari.
+
 ## Setting up the printer (HP OfficeJet 5200)
 
 1. Put the iPad and the printer on the **same Wi-Fi network**.
