@@ -21,7 +21,7 @@ const CONFIG = {
   designs: [
     { name: 'Ivory',                 background: '#f6efe1', border: '#111111', borderWidth: 6, text: '#6e1020', headline: 'Merry / Christmas' },
     { name: 'Burgundy',              background: '#6e1020', border: '#f4ead8', borderWidth: 6, text: '#f4ead8', headline: 'Merry / Christmas' },
-    { name: 'Burgundy & Pink Stripes', background: '#c07f88', stripe: '#702230', stripeWidth: 32, border: '#f4ead8', borderWidth: 6, label: '#f4ead8', text: '#702230', headline: 'Merry / Christmas' },
+    { name: 'Burgundy & Pink Stripes', background: '#9e6670', stripe: '#5c1a26', stripeWidth: 32, border: '#ffffff', borderWidth: 6, text: '#ffffff', headline: 'Merry / Christmas' },
     { name: 'White with Bow',        background: '#ffffff', border: '#111111', borderWidth: 6, text: '#6e1f2a', headline: 'Merry / Christmas', ribbon: '#6e1f2a', ribbonShade: '#521520' },
     { name: 'Forest Green',          background: '#1f3b2c', border: '#efe6d2', borderWidth: 6, text: '#efe6d2', headline: 'Merry / Christmas' },
     { name: 'Plaid',                 background: '#243128', border: '#f4ead8', borderWidth: 6, text: '#f4ead8', headline: 'Merry / Christmas',
