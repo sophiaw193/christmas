@@ -278,7 +278,16 @@
   // (iPad ignores window.print() in Home Screen web apps, so the share sheet is the reliable route.)
   function prepareSheet(canvas) {
     makeFile('sheet', canvas, 'christmas-print-4x6.jpg');
-    $('printImg').src = canvas.toDataURL('image/jpeg', 0.95); // for the computer fallback below
+    const url = canvas.toDataURL('image/jpeg', 0.95);
+    $('printImg').src = url;   // for the computer fallback below
+    $('ppImg').src = url;      // the preview on the "Ready to print" screen
+  }
+
+  // Print shows a preview of the 4x6 sheet with step-by-step instructions first.
+  let previewFrom = 'review';
+  function showPrintPreview() {
+    previewFrom = state.screen;
+    show('printPreview');
   }
 
   async function print(btn) {
@@ -343,9 +352,15 @@
   document.querySelectorAll('[data-go="home"]').forEach((b) => b.addEventListener('click', goHome));
   $('startBtn').addEventListener('click', start);
   $('retakeBtn').addEventListener('click', retake);
-  $('reviewNext').addEventListener('click', (e) => (state.mode === 'strip' ? showDesign() : print(e.currentTarget)));
+  $('reviewNext').addEventListener('click', () => (state.mode === 'strip' ? showDesign() : showPrintPreview()));
   $('designBack').addEventListener('click', () => show('review'));
-  $('printStripBtn').addEventListener('click', (e) => print(e.currentTarget));
+  $('printStripBtn').addEventListener('click', showPrintPreview);
+  $('ppBack').addEventListener('click', () => show(previewFrom));
+  $('ppPrint').addEventListener('click', (e) => print(e.currentTarget));
+  // numbers in the instructions use the even-height number font
+  const nums = (t) => String(t).replace(/[&<>]/g, '').replace(/\d+/g, '<span class="num">$&</span>');
+  $('ppPrinter').innerHTML = nums(CONFIG.printerName);
+  $('ppPaper').innerHTML = nums(CONFIG.paperSize);
   $('doneBtn').addEventListener('click', goHome);
   document.querySelectorAll('.share-btn').forEach((b) => b.addEventListener('click', () => share(b)));
   document.body.classList.toggle('can-share', SHARE_OK);

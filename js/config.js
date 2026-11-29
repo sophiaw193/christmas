@@ -42,5 +42,9 @@ const CONFIG = {
   idleSeconds: 60,            // go back to the home screen after this much inactivity
   printingScreenSeconds: 20,  // how long "Your photo is printing" stays up after the print dialog closes
 
+  // Shown in the printing instructions on the "Ready to print" screen.
+  printerName: 'HP OfficeJet 5200 series',
+  paperSize: '4 x 6 in',
+
   mirrorPhotos: true,         // true = prints look like the mirrored preview guests saw
 };
