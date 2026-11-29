@@ -14,7 +14,6 @@
     capturing: false,
     seq: 0,
     lastActivity: Date.now(),
-    printTimer: null,
     sharing: false,
   };
 
@@ -28,7 +27,6 @@
   function goHome() {
     state.seq++;                       // aborts any running capture
     state.capturing = false;
-    clearTimeout(state.printTimer);
     Camera.stop($('video'));
     state.photos = [];
     clearFiles();
@@ -287,34 +285,19 @@
   let previewFrom = 'review';
   function showPrintPreview() {
     previewFrom = state.screen;
+    // strips go back to the design picker to change the frame; squares go back to their review
+    $('ppBack').textContent = previewFrom === 'design' ? 'Change frame' : 'Back';
     show('printPreview');
   }
 
+  // After printing, the booth stays on "Your photo is printing" until someone taps Start over.
   async function print(btn) {
     if (!SHARE_OK) {               // computers without file sharing: use the browser's print dialog
       window.print();
       show('printing');
-      homeAfter(90000);
       return;
     }
-    if (await openShareSheet('sheet', btn)) {
-      show('printing');
-      homeAfter(CONFIG.printingScreenSeconds * 1000);
-    }
-  }
-
-  window.addEventListener('afterprint', () => {
-    if (state.screen !== 'printing') return;
-    homeAfter(CONFIG.printingScreenSeconds * 1000);
-  });
-
-  // Return home after a delay, but never while the share sheet is open.
-  function homeAfter(ms) {
-    clearTimeout(state.printTimer);
-    state.printTimer = setTimeout(function check() {
-      if (state.sharing) { state.printTimer = setTimeout(check, 5000); return; }
-      goHome();
-    }, ms);
+    if (await openShareSheet('sheet', btn)) show('printing');
   }
 
   /* ---------- send to my phone (share sheet → Messages / AirDrop) ---------- */
@@ -324,7 +307,8 @@
   /* ---------- idle → home ---------- */
   function activity() { state.lastActivity = Date.now(); }
   setInterval(() => {
-    const exempt = state.screen === 'home' || state.screen === 'printing' || state.capturing || state.sharing;
+    // never time out once a guest is printing (or about to)
+    const exempt = state.screen === 'home' || state.screen === 'printPreview' || state.screen === 'printing' || state.capturing || state.sharing;
     if (exempt) { activity(); return; }
     if (Date.now() - state.lastActivity > CONFIG.idleSeconds * 1000) goHome();
   }, 1000);
@@ -356,6 +340,7 @@
   $('designBack').addEventListener('click', () => show('review'));
   $('printStripBtn').addEventListener('click', showPrintPreview);
   $('ppBack').addEventListener('click', () => show(previewFrom));
+  document.querySelectorAll('.start-over').forEach((b) => b.addEventListener('click', goHome));
   $('ppPrint').addEventListener('click', (e) => print(e.currentTarget));
   // numbers in the instructions use the even-height number font
   const nums = (t) => String(t).replace(/[&<>]/g, '').replace(/\d+/g, '<span class="num">$&</span>');

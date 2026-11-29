@@ -40,7 +40,6 @@ const CONFIG = {
   countdownSeconds: 5,        // countdown before the first photo (and the square photo)
   nextCountdownSeconds: 3,    // countdown before photos 2 and 3 of a strip
   idleSeconds: 60,            // go back to the home screen after this much inactivity
-  printingScreenSeconds: 20,  // how long "Your photo is printing" stays up after the print dialog closes
 
   // Shown in the printing instructions on the "Ready to print" screen.
   printerName: 'HP OfficeJet 5200 series',

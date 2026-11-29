@@ -14,8 +14,7 @@ Everything you'd want to change is in **`js/config.js`**:
 | `squareSizeInches` | Size of the square ornament photo (default 2) |
 | `countdownSeconds` | Countdown before the first photo (default 5) |
 | `nextCountdownSeconds` | Countdown before photos 2 and 3 of a strip (default 3) |
-| `idleSeconds` | Return to the home screen after this much inactivity (default 60) |
-| `printingScreenSeconds` | How long "Your photo is printing" stays up after the print dialog closes |
+| `idleSeconds` | Return to the home screen after this much inactivity (default 60). Never applies once a guest reaches the print screens |
 | `mirrorPhotos` | Make prints match the mirrored preview (default on) |
 
 The home-screen text ("Photos", "Christmas at Gold", "12 December 2026") is in `index.html`.
@@ -45,10 +44,10 @@ Every later push updates the live site within a minute or so. On the iPad, reloa
 5. **Sound:** turn the volume up, and make sure the side switch or Control Center isn't on silent. Sound starts after the first tap.
 6. Mount it in **portrait** on the tripod, and turn on **portrait orientation lock** in Control Center.
 
-## "Send to my phone"
+## "Send to phone"
 
 Guests can send their photo strip or square photo to their own phone, before or after printing.
-**Send to my phone** opens the iPad's share sheet. The guest taps **Messages**, types their phone number and taps send. AirDrop also works for iPhones nearby.
+**Send to phone** opens the iPad's share sheet. The guest taps **Messages**, types their phone number and taps send. AirDrop also works for iPhones nearby.
 
 - The iPad must be signed in to iMessage (**Settings → Apps → Messages → iMessage** on).
   Photos are sent from that account, so guests will see the iPad's phone number or email as the sender.
