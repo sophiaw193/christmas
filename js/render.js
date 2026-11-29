@@ -10,25 +10,47 @@ const Render = (() => {
   const SCRIPT = '"Pinyon Script", "Snell Roundhand", cursive';
   const NUMS = '"Cormorant Infant", "Cormorant Garamond", Georgia, serif'; // even-height numbers
 
-  // images used by designs (e.g. the ribbon bow), loaded once up front
-  const images = {};
-  function loadImage(src) {
-    return new Promise((resolve) => {
-      const i = new Image();
-      i.onload = () => { images[src] = i; resolve(); };
-      i.onerror = () => resolve();
-      i.src = src;
-    });
-  }
-
   function fontsReady() {
-    const assets = CONFIG.designs.filter((d) => d.ribbon && !images[d.ribbon]).map((d) => loadImage(d.ribbon));
-    if (!document.fonts) return Promise.all(assets);
+    if (!document.fonts) return Promise.resolve();
     return Promise.all([
       document.fonts.load(`100px ${SCRIPT}`),
       document.fonts.load(`600 40px ${NUMS}`),
-      ...assets,
     ]).catch(() => {});
+  }
+
+  /* Flat ribbon + bow (prints cleanly). One band runs edge to edge with its bottom
+     on y = bandBottom; the bow sits in the middle with two short tails. */
+  function drawBow(x, color, shade, bandBottom) {
+    const cx = STRIP_W / 2, bh = 20, cy = bandBottom - bh / 2, S = 1.3;
+    const shape = (pts, fill, curved) => {
+      x.beginPath(); x.moveTo(pts[0], pts[1]);
+      if (curved) for (let i = 2; i < pts.length; i += 6) x.bezierCurveTo(pts[i], pts[i + 1], pts[i + 2], pts[i + 3], pts[i + 4], pts[i + 5]);
+      else for (let i = 2; i < pts.length; i += 2) x.lineTo(pts[i], pts[i + 1]);
+      x.closePath(); x.fillStyle = fill; x.fill();
+    };
+    // the band
+    x.fillStyle = color;
+    x.fillRect(0, cy - bh / 2, STRIP_W, bh);
+
+    x.save();
+    x.translate(cx, cy);
+    x.scale(S, S);
+    // tails (behind the loops), each a single ribbon with a V-cut end
+    shape([-8.6, -1.1, -38.6, 46.9, -26, 45, -21.4, 57.1, 8.6, 9.1], color);
+    shape([8.9, -0.5, 34.9, 49.5, 22.4, 46.9, 17.1, 58.5, -8.9, 8.5], color);
+    shape([-8.6, -1.1, -18, 14, -6, 18, 8.6, 9.1], shade);
+    // loops: one on each side
+    shape([-6, -2, -32, -48, -88, -50, -86, -18, -84, 8, -40, 10, -6, 6], color, true);
+    shape([6, -2, 32, -48, 88, -50, 86, -18, 84, 8, 40, 10, 6, 6], color, true);
+    // inner fold of each loop, one shade darker
+    shape([-8, 0, -32, -30, -66, -34, -70, -19, -53, -23, -30, -15, -8, 4], shade, true);
+    shape([8, 0, 32, -30, 66, -34, 70, -19, 53, -23, 30, -15, 8, 4], shade, true);
+    // knot
+    x.fillStyle = shade;
+    x.beginPath(); x.ellipse(0, 0, 14, 15, 0, 0, Math.PI * 2); x.fill();
+    x.fillStyle = color;
+    x.beginPath(); x.ellipse(0, -1, 11, 12, 0, 0, Math.PI * 2); x.fill();
+    x.restore();
   }
 
   function spaced(x, text, cx, y, spacing) {
@@ -76,12 +98,8 @@ const Render = (() => {
       x.drawImage(p, FRAME_X + g, TOP + g + i * (PHOTO + g), PHOTO, PHOTO);
     });
 
-    // optional ribbon tied across the top of the first photo, edge to edge
-    const ribbon = design.ribbon && images[design.ribbon];
-    if (ribbon) {
-      const h = ribbon.height * (STRIP_W / ribbon.width);
-      x.drawImage(ribbon, 0, design.ribbonY == null ? 106 : design.ribbonY, STRIP_W, h);
-    }
+    // optional ribbon + bow resting on the top edge of the frame
+    if (design.ribbon) drawBow(x, design.ribbon, design.ribbonShade || design.ribbon, TOP + g);
 
     // footer: headline + year, placed in proportion to the space left below the frame
     const footTop = TOP + FRAME_H;            // 1572 with the default 18 px frame
