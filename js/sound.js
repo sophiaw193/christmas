@@ -5,6 +5,7 @@ const Sound = (() => {
 
   function unlock() {
     try {
+      if (ctx && ctx.state === 'running') return;   // already unlocked: leave later taps alone
       if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
       if (ctx.state !== 'running') ctx.resume();
       // a silent blip fully unlocks iOS audio

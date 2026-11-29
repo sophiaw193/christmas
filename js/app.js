@@ -249,10 +249,12 @@
   function prepareShare(canvas, name) {
     state.shareFile = null;
     const token = ++shareToken;
-    canvas.toBlob((blob) => {
-      if (token !== shareToken || !blob) return;
-      state.shareFile = new File([blob], name, { type: 'image/jpeg' });
-    }, 'image/jpeg', 0.92);
+    state.shareReady = new Promise((resolve) => {
+      canvas.toBlob((blob) => {
+        if (token === shareToken && blob) state.shareFile = new File([blob], name, { type: 'image/jpeg' });
+        resolve();
+      }, 'image/jpeg', 0.92);
+    });
   }
 
   function canShareFiles() {
@@ -261,12 +263,32 @@
     } catch (e) { return false; }
   }
 
-  async function share() {
-    if (!state.shareFile || state.sharing) return;
+  // Briefly swap a button's label to tell the guest what happened.
+  function say(btn, text) {
+    if (!btn) return;
+    if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+    btn.textContent = text;
+    clearTimeout(btn._sayT);
+    btn._sayT = setTimeout(() => { btn.textContent = btn.dataset.label; }, 2500);
+  }
+
+  async function share(btn) {
+    if (state.sharing) return;
     state.sharing = true;
+    if (!state.shareFile && state.shareReady) {
+      // the file is normally ready long before the tap; wait a moment if not
+      await Promise.race([state.shareReady, wait(1500)]);
+    }
+    if (!state.shareFile) { state.sharing = false; say(btn, 'One moment…'); return; }
     try {
       await navigator.share({ files: [state.shareFile] });
-    } catch (e) { /* guest closed the share sheet */ }
+    } catch (e) {
+      // AbortError = the guest just closed the share sheet
+      if (!e || e.name !== 'AbortError') {
+        console.warn('share failed', e);
+        say(btn, "Couldn't open — tap again");
+      }
+    }
     state.sharing = false;
     activity();
   }
@@ -306,7 +328,7 @@
   $('designBack').addEventListener('click', () => show('review'));
   $('printStripBtn').addEventListener('click', print);
   $('doneBtn').addEventListener('click', goHome);
-  document.querySelectorAll('.share-btn').forEach((b) => b.addEventListener('click', share));
+  document.querySelectorAll('.share-btn').forEach((b) => b.addEventListener('click', () => share(b)));
   document.body.classList.toggle('can-share', canShareFiles());
 
   buildDesignList();
