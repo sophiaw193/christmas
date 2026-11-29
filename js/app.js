@@ -120,7 +120,8 @@
       await wait(1100);
       if (!alive()) return;
 
-      for (let k = CONFIG.countdownSeconds; k >= 1; k--) {
+      const secs = i === 0 ? CONFIG.countdownSeconds : (CONFIG.nextCountdownSeconds || CONFIG.countdownSeconds);
+      for (let k = secs; k >= 1; k--) {
         tick(k);
         Sound.chime(k === 1);
         await wait(1000);
