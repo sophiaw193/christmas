@@ -186,7 +186,9 @@
     CONFIG.designs.forEach((d, i) => {
       const b = document.createElement('button');
       b.className = 'design-opt';
-      const bg = d.plaid
+      const bg = d.lights
+        ? `radial-gradient(circle at 30% 35%, #d7262b 0 9%, transparent 10%), radial-gradient(circle at 68% 40%, #f3c316 0 9%, transparent 10%), radial-gradient(circle at 45% 70%, #1f5fc0 0 9%, transparent 10%), ${d.background}`
+        : d.plaid
         ? `repeating-linear-gradient(90deg, rgba(122,18,21,.6) 0 22%, transparent 22% 50%), repeating-linear-gradient(0deg, rgba(122,18,21,.6) 0 22%, transparent 22% 50%), ${d.background}`
         : d.stripe
           ? `repeating-linear-gradient(90deg, ${d.stripe} 0 20%, ${d.background} 20% 40%)`

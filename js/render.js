@@ -31,6 +31,58 @@ const Render = (() => {
     ]).catch(() => {});
   }
 
+  /* Strings of Christmas lights looping across the strip (seeded, so every print matches).
+     Each string is a smooth curve through a few points; bulbs alternate sides of the wire. */
+  function drawLights(x) {
+    let seed = 2026;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const colours = ['#d7262b', '#f3c316', '#1f5fc0', '#f3ead8'];
+    const strings = [
+      [[-60, 40], [140, 150], [330, 60], [520, 170], [660, 90]],
+      [[-60, 420], [90, 300], [40, 620], [220, 760], [120, 980], [-60, 1100]],
+      [[660, 380], [500, 520], [590, 760], [430, 900], [560, 1120], [660, 1180]],
+      // bottom strings stay at the sides so the headline and year stay clear
+      [[-60, 1300], [100, 1240], [70, 1440], [40, 1620], [90, 1760], [-60, 1880]],
+      [[660, 1280], [520, 1400], [560, 1560], [520, 1700], [580, 1780], [660, 1880]],
+      [[660, 1420], [600, 1350], [620, 1250], [660, 1240]],
+    ];
+    // Catmull-Rom through the points, sampled densely
+    const sample = (pts) => {
+      const out = [];
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+        for (let t = 0; t < 1; t += 0.02) {
+          const t2 = t * t, t3 = t2 * t;
+          const f = (a, b, c, d) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
+          out.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]);
+        }
+      }
+      out.push(pts[pts.length - 1]);
+      return out;
+    };
+    strings.forEach((pts) => {
+      const line = sample(pts);
+      x.strokeStyle = '#0f3a22'; x.lineWidth = 5; x.lineCap = 'round'; x.lineJoin = 'round';
+      x.beginPath(); line.forEach(([px, py], i) => (i ? x.lineTo(px, py) : x.moveTo(px, py))); x.stroke();
+      // bulbs every ~30 px along the wire
+      let dist = 0, side = 1;
+      for (let i = 1; i < line.length; i++) {
+        const [ax, ay] = line[i - 1], [bx, by] = line[i];
+        const seg = Math.hypot(bx - ax, by - ay);
+        dist += seg;
+        if (dist < 30) continue;
+        dist = 0; side = -side;
+        const nx = (-(by - ay) / seg) * side, ny = ((bx - ax) / seg) * side;   // points away from the wire
+        const ang = Math.atan2(ny, nx);
+        x.save(); x.translate(bx, by); x.rotate(ang);
+        x.fillStyle = '#0f3a22'; x.fillRect(1, -3.5, 7, 7);                   // socket
+        x.fillStyle = colours[Math.floor(rnd() * colours.length)];
+        x.beginPath(); x.moveTo(8, -5); x.quadraticCurveTo(22, -6, 25, 0); x.quadraticCurveTo(22, 6, 8, 5); x.closePath(); x.fill();
+        x.restore();
+      }
+    });
+  }
+
   /* Tartan: the same colour bands run across and down at half strength, so they
      mix where they cross like woven threads. `sett` is one repeat of [colour, width, opacity?]. */
   function drawPlaid(x, sett) {
@@ -242,6 +294,7 @@ const Render = (() => {
     x.fillStyle = design.background;
     x.fillRect(0, 0, STRIP_W, STRIP_H);
     if (design.plaid) drawPlaid(x, design.plaid);
+    if (design.lights) drawLights(x);
     if (design.stripe) {
       // Stripes are centred on the strip and sized so the frame's left and right edges
       // land in the middle of a stripe, never on a stripe edge (which looks uneven).
