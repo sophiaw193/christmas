@@ -31,6 +31,26 @@ const Render = (() => {
     ]).catch(() => {});
   }
 
+  /* Tartan: the same colour bands run across and down at half strength, so they
+     mix where they cross like woven threads. `sett` is one repeat of [colour, width, opacity?]. */
+  function drawPlaid(x, sett) {
+    const total = sett.reduce((n, [, w]) => n + w, 0);
+    const bands = (horizontal) => {
+      for (let start = -total; start < STRIP_H + total; start += total) {
+        let p = start;
+        sett.forEach(([col, w, a]) => {
+          x.globalAlpha = a == null ? 0.55 : a;
+          x.fillStyle = col;
+          if (horizontal) x.fillRect(0, p, STRIP_W, w); else x.fillRect(p, 0, w, STRIP_H);
+          p += w;
+        });
+      }
+    };
+    bands(false);
+    bands(true);
+    x.globalAlpha = 1;
+  }
+
   /* Hand-drawn bow from artwork (a shape mask, coloured here), with one ribbon that
      drapes from edge to edge, sagging to the knot. The drape tucks behind the loops. */
   function drawArtBow(x, d, frameTop) {
