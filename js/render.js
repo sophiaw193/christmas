@@ -10,11 +10,24 @@ const Render = (() => {
   const SCRIPT = '"Pinyon Script", "Snell Roundhand", cursive';
   const NUMS = '"Cormorant Infant", "Cormorant Garamond", Georgia, serif'; // even-height numbers
 
+  // images used by designs (e.g. the ribbon bow), loaded once up front
+  const images = {};
+  function loadImage(src) {
+    return new Promise((resolve) => {
+      const i = new Image();
+      i.onload = () => { images[src] = i; resolve(); };
+      i.onerror = () => resolve();
+      i.src = src;
+    });
+  }
+
   function fontsReady() {
-    if (!document.fonts) return Promise.resolve();
+    const assets = CONFIG.designs.filter((d) => d.ribbon && !images[d.ribbon]).map((d) => loadImage(d.ribbon));
+    if (!document.fonts) return Promise.all(assets);
     return Promise.all([
       document.fonts.load(`100px ${SCRIPT}`),
       document.fonts.load(`600 40px ${NUMS}`),
+      ...assets,
     ]).catch(() => {});
   }
 
@@ -62,6 +75,13 @@ const Render = (() => {
     photos.forEach((p, i) => {
       x.drawImage(p, FRAME_X + g, TOP + g + i * (PHOTO + g), PHOTO, PHOTO);
     });
+
+    // optional ribbon tied across the top of the first photo, edge to edge
+    const ribbon = design.ribbon && images[design.ribbon];
+    if (ribbon) {
+      const h = ribbon.height * (STRIP_W / ribbon.width);
+      x.drawImage(ribbon, 0, design.ribbonY == null ? 106 : design.ribbonY, STRIP_W, h);
+    }
 
     // footer: headline + year, placed in proportion to the space left below the frame
     const footTop = TOP + FRAME_H;            // 1572 with the default 18 px frame
