@@ -58,10 +58,10 @@ Guests can send their photo strip or square photo to their own phone, before or 
 
 1. Put the iPad and the printer on the **same Wi-Fi network**.
 2. Load **4×6 photo paper** glossy side down in the input tray, and slide the paper guides in snug.
-3. Do a test print from the booth. In the iOS print sheet:
-   - **Printer:** HP OfficeJet 5200 series
-   - **Paper size / Options:** choose **4 x 6 in** (Photo) if it's offered
-   - Print **1 copy**
+3. Do a test print from the booth. **Print** opens the iPad's share sheet:
+   - Tap **Print**, then choose **Printer: HP OfficeJet 5200 series**
+   - Choose **4 x 6 in** paper (under Options or Paper Size) if it's offered, and **1 copy**
+   - Tap **Print**
 4. Check the test print: the strip sheet should fill the 4×6 with a dashed cut line down the middle.
    The square sheet has two photos with corner cut marks.
 5. iOS remembers the printer and paper choices, so later prints are just **Print → Print**.

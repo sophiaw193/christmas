@@ -15,7 +15,6 @@
     seq: 0,
     lastActivity: Date.now(),
     printTimer: null,
-    shareFile: null,
     sharing: false,
   };
 
@@ -32,7 +31,7 @@
     clearTimeout(state.printTimer);
     Camera.stop($('video'));
     state.photos = [];
-    state.shareFile = null;
+    clearFiles();
     $('reviewPhotos').innerHTML = '';
     $('freeze').removeAttribute('src');
     $('viewfinder').classList.remove('frozen');
@@ -216,17 +215,80 @@
     selectDesign(state.design);
   }
 
-  /* ---------- printing ---------- */
-  // The sheet is ready before Print is tapped, so window.print() runs straight from the tap.
-  function prepareSheet(canvas) {
-    $('printImg').src = canvas.toDataURL('image/jpeg', 0.95);
+  /* ---------- files for the share sheet ---------- */
+  // Images are turned into files ahead of time so the share sheet opens straight from the tap.
+  //   files.sheet = the 4x6 print sheet   files.photo = the single strip / square to text
+  const files = { sheet: null, photo: null }, ready = {}, tokens = { sheet: 0, photo: 0 };
+  function makeFile(slot, canvas, name) {
+    files[slot] = null;
+    const token = ++tokens[slot];
+    ready[slot] = new Promise((resolve) => {
+      canvas.toBlob((blob) => {
+        if (token === tokens[slot] && blob) files[slot] = new File([blob], name, { type: 'image/jpeg' });
+        resolve();
+      }, 'image/jpeg', 0.95);
+    });
+  }
+  function clearFiles() { files.sheet = files.photo = null; tokens.sheet++; tokens.photo++; }
+
+  function canShareFiles() {
+    try {
+      return !!(navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.jpg', { type: 'image/jpeg' })] }));
+    } catch (e) { return false; }
+  }
+  const SHARE_OK = canShareFiles();
+
+  // Briefly swap a button's label to tell the guest what happened.
+  function say(btn, text) {
+    if (!btn) return;
+    if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+    btn.textContent = text;
+    clearTimeout(btn._sayT);
+    btn._sayT = setTimeout(() => { btn.textContent = btn.dataset.label; }, 2500);
   }
 
-  function print() {
-    window.print();
-    show('printing');
-    // fallback in case the browser never reports that printing finished
-    homeAfter(90000);
+  // Open the iPad share sheet with one of the prepared files. Resolves true if the guest
+  // picked something (Print, Messages, AirDrop…), false if they closed it or it failed.
+  async function openShareSheet(slot, btn) {
+    if (state.sharing) return false;
+    state.sharing = true;
+    if (!files[slot] && ready[slot]) await Promise.race([ready[slot], wait(1500)]);
+    let ok = false;
+    if (!files[slot]) {
+      say(btn, 'One moment…');
+    } else {
+      try {
+        await navigator.share({ files: [files[slot]] });
+        ok = true;
+      } catch (e) {
+        // AbortError = the guest just closed the share sheet
+        if (!e || e.name !== 'AbortError') { console.warn('share failed', e); say(btn, "Couldn't open — tap again"); }
+      }
+    }
+    state.sharing = false;
+    activity();
+    return ok;
+  }
+
+  /* ---------- printing ---------- */
+  // Print opens the share sheet with the finished 4x6 sheet; the guest taps "Print".
+  // (iPad ignores window.print() in Home Screen web apps, so the share sheet is the reliable route.)
+  function prepareSheet(canvas) {
+    makeFile('sheet', canvas, 'christmas-print-4x6.jpg');
+    $('printImg').src = canvas.toDataURL('image/jpeg', 0.95); // for the computer fallback below
+  }
+
+  async function print(btn) {
+    if (!SHARE_OK) {               // computers without file sharing: use the browser's print dialog
+      window.print();
+      show('printing');
+      homeAfter(90000);
+      return;
+    }
+    if (await openShareSheet('sheet', btn)) {
+      show('printing');
+      homeAfter(CONFIG.printingScreenSeconds * 1000);
+    }
   }
 
   window.addEventListener('afterprint', () => {
@@ -243,55 +305,9 @@
     }, ms);
   }
 
-  /* ---------- send to my phone (iPad share sheet → Messages / AirDrop) ---------- */
-  // The file is made ahead of time so the share sheet opens straight from the tap.
-  let shareToken = 0;
-  function prepareShare(canvas, name) {
-    state.shareFile = null;
-    const token = ++shareToken;
-    state.shareReady = new Promise((resolve) => {
-      canvas.toBlob((blob) => {
-        if (token === shareToken && blob) state.shareFile = new File([blob], name, { type: 'image/jpeg' });
-        resolve();
-      }, 'image/jpeg', 0.92);
-    });
-  }
-
-  function canShareFiles() {
-    try {
-      return !!(navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.jpg', { type: 'image/jpeg' })] }));
-    } catch (e) { return false; }
-  }
-
-  // Briefly swap a button's label to tell the guest what happened.
-  function say(btn, text) {
-    if (!btn) return;
-    if (!btn.dataset.label) btn.dataset.label = btn.textContent;
-    btn.textContent = text;
-    clearTimeout(btn._sayT);
-    btn._sayT = setTimeout(() => { btn.textContent = btn.dataset.label; }, 2500);
-  }
-
-  async function share(btn) {
-    if (state.sharing) return;
-    state.sharing = true;
-    if (!state.shareFile && state.shareReady) {
-      // the file is normally ready long before the tap; wait a moment if not
-      await Promise.race([state.shareReady, wait(1500)]);
-    }
-    if (!state.shareFile) { state.sharing = false; say(btn, 'One moment…'); return; }
-    try {
-      await navigator.share({ files: [state.shareFile] });
-    } catch (e) {
-      // AbortError = the guest just closed the share sheet
-      if (!e || e.name !== 'AbortError') {
-        console.warn('share failed', e);
-        say(btn, "Couldn't open — tap again");
-      }
-    }
-    state.sharing = false;
-    activity();
-  }
+  /* ---------- send to my phone (share sheet → Messages / AirDrop) ---------- */
+  function prepareShare(canvas, name) { makeFile('photo', canvas, name); }
+  function share(btn) { return openShareSheet('photo', btn); }
 
   /* ---------- idle → home ---------- */
   function activity() { state.lastActivity = Date.now(); }
@@ -324,12 +340,12 @@
   document.querySelectorAll('[data-go="home"]').forEach((b) => b.addEventListener('click', goHome));
   $('startBtn').addEventListener('click', start);
   $('retakeBtn').addEventListener('click', retake);
-  $('reviewNext').addEventListener('click', () => (state.mode === 'strip' ? showDesign() : print()));
+  $('reviewNext').addEventListener('click', (e) => (state.mode === 'strip' ? showDesign() : print(e.currentTarget)));
   $('designBack').addEventListener('click', () => show('review'));
-  $('printStripBtn').addEventListener('click', print);
+  $('printStripBtn').addEventListener('click', (e) => print(e.currentTarget));
   $('doneBtn').addEventListener('click', goHome);
   document.querySelectorAll('.share-btn').forEach((b) => b.addEventListener('click', () => share(b)));
-  document.body.classList.toggle('can-share', canShareFiles());
+  document.body.classList.toggle('can-share', SHARE_OK);
 
   buildDesignList();
   Render.fontsReady();
