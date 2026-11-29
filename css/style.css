@@ -299,10 +299,11 @@ canvas.wood { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 /* ---------- print preview + instructions ---------- */
 #printPreview { background: var(--wall); }
 .pp-body {
-  position: absolute; left: 6cqw; right: 6cqw; top: 13cqh; bottom: 21cqh;
+  position: absolute; left: 6cqw; right: 6cqw; top: 3.5cqh; bottom: 19.5cqh;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.6cqh;
 }
-.pp-sheet { height: 40cqh; aspect-ratio: 2 / 3; background: #fff; border: 0.4cqh solid var(--silver); box-shadow: 0 1cqh 0 rgba(30, 5, 10, 0.35); }
+/* no title: the sheet preview is as large as fits above the steps; thin white outline like the design preview */
+.pp-sheet { height: 50cqh; aspect-ratio: 2 / 3; background: #fff; box-shadow: 0 0 0 0.2cqh #fff, 0 1cqh 0 rgba(30, 5, 10, 0.35); }
 .pp-sheet img { width: 100%; height: 100%; display: block; }
 .pp-steps {
   margin: 0; padding: 2.2cqh 4cqw 2.2cqh 9cqw; width: min(84cqw, 64cqh);
