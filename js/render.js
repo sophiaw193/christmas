@@ -18,6 +18,26 @@ const Render = (() => {
     ]).catch(() => {});
   }
 
+  /* Tartan: the same colour bands run across and down at half strength, so they
+     mix where they cross like woven threads. `sett` is one repeat of [colour, width]. */
+  function drawPlaid(x, sett) {
+    const total = sett.reduce((n, [, w]) => n + w, 0);
+    const bands = (horizontal) => {
+      for (let start = -total; start < STRIP_H + total; start += total) {
+        let p = start;
+        sett.forEach(([col, w, a]) => {
+          x.globalAlpha = a == null ? 0.55 : a;
+          x.fillStyle = col;
+          if (horizontal) x.fillRect(0, p, STRIP_W, w); else x.fillRect(p, 0, w, STRIP_H);
+          p += w;
+        });
+      }
+    };
+    bands(false);
+    bands(true);
+    x.globalAlpha = 1;
+  }
+
   /* Flat ribbon + bow (prints cleanly). One band runs edge to edge with its bottom
      on y = bandBottom; the bow sits in the middle with two short tails. */
   function drawBow(x, color, shade, bandBottom) {
@@ -35,10 +55,19 @@ const Render = (() => {
     x.save();
     x.translate(cx, cy);
     x.scale(S, S);
-    // tails (behind the loops), each a single ribbon with a V-cut end
-    shape([-8.6, -1.1, -38.6, 46.9, -26, 45, -21.4, 57.1, 8.6, 9.1], color);
-    shape([8.9, -0.5, 34.9, 49.5, 22.4, 46.9, 17.1, 58.5, -8.9, 8.5], color);
-    shape([-8.6, -1.1, -18, 14, -6, 18, 8.6, 9.1], shade);
+    // tails (behind the loops): single ribbons that curve outward then fall, with V-cut ends
+    const tail = (d, fill) => {
+      x.beginPath(); x.moveTo(d[0], d[1]);
+      x.bezierCurveTo(d[2], d[3], d[4], d[5], d[6], d[7]);     // outer edge down to the tip
+      x.lineTo(d[8], d[9]); x.lineTo(d[10], d[11]);            // V-cut
+      x.bezierCurveTo(d[12], d[13], d[14], d[15], d[16], d[17]); // inner edge back up to the knot
+      x.closePath(); x.fillStyle = fill; x.fill();
+    };
+    tail([-9, -2, -30, 20, -52, 46, -42, 86, -33, 74, -22, 88, -30, 52, -10, 28, 9, 8], color);
+    tail([9, -2, 28, 22, 50, 48, 44, 88, 34, 77, 24, 90, 30, 54, 10, 30, -9, 8], color);
+    // a little shading where each tail twists under the knot
+    tail([-9, -2, -20, 10, -30, 22, -34, 34, -28, 32, -24, 36, -18, 22, -6, 12, 9, 8], shade);
+    tail([9, -2, 20, 12, 30, 24, 34, 36, 28, 34, 24, 38, 18, 24, 6, 14, -9, 8], shade);
     // loops: one on each side
     shape([-6, -2, -32, -48, -88, -50, -86, -18, -84, 8, -40, 10, -6, 6], color, true);
     shape([6, -2, 32, -48, 88, -50, 86, -18, 84, 8, 40, 10, 6, 6], color, true);
@@ -74,6 +103,7 @@ const Render = (() => {
 
     x.fillStyle = design.background;
     x.fillRect(0, 0, STRIP_W, STRIP_H);
+    if (design.plaid) drawPlaid(x, design.plaid);
     if (design.stripe) {
       // Stripes are centred on the strip and sized so the frame's left and right edges
       // land in the middle of a stripe, never on a stripe edge (which looks uneven).

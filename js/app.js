@@ -187,9 +187,11 @@
     CONFIG.designs.forEach((d, i) => {
       const b = document.createElement('button');
       b.className = 'design-opt';
-      const bg = d.stripe
-        ? `repeating-linear-gradient(90deg, ${d.stripe} 0 20%, ${d.background} 20% 40%)`
-        : d.background;
+      const bg = d.plaid
+        ? `repeating-linear-gradient(90deg, rgba(122,18,21,.6) 0 22%, transparent 22% 50%), repeating-linear-gradient(0deg, rgba(122,18,21,.6) 0 22%, transparent 22% 50%), ${d.background}`
+        : d.stripe
+          ? `repeating-linear-gradient(90deg, ${d.stripe} 0 20%, ${d.background} 20% 40%)`
+          : d.background;
       b.innerHTML = `<span class="swatch" style="background:${bg};border-color:${d.border}"></span><span class="dname"></span>`;
       b.querySelector('.dname').textContent = d.name;
       b.addEventListener('click', () => selectDesign(i));

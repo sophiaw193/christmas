@@ -14,6 +14,7 @@ const CONFIG = {
   //   text       : colour of the headline and year
   //   stripeWidth: (optional) approximate stripe width in px (adjusted so stripes sit evenly around the frame)
   //   label      : (optional) colour of a box behind the text (handy on stripes)
+  //   plaid      : (optional) tartan pattern: one repeat of [colour, width in px, optional opacity]
   //   ribbon     : (optional) colour of a flat ribbon + bow tied across the top of the frame
   //   ribbonShade: (optional) darker colour for the bow's folds and knot
   //   headline   : (optional) a different headline just for this design; use " / " to split it onto two lines
@@ -23,6 +24,9 @@ const CONFIG = {
     { name: 'Burgundy & Pink Stripes', background: '#c07f88', stripe: '#702230', stripeWidth: 32, border: '#f4ead8', borderWidth: 6, label: '#f4ead8', text: '#702230', headline: 'Merry / Christmas' },
     { name: 'White with Bow',        background: '#ffffff', border: '#111111', borderWidth: 6, text: '#6e1f2a', headline: 'Merry / Christmas', ribbon: '#6e1f2a', ribbonShade: '#521520' },
     { name: 'Forest Green',          background: '#1f3b2c', border: '#efe6d2', borderWidth: 6, text: '#efe6d2', headline: 'Merry / Christmas' },
+    { name: 'Plaid',                 background: '#243128', border: '#f4ead8', borderWidth: 6, text: '#f4ead8', headline: 'Merry / Christmas',
+      plaid: [['#243128', 34], ['#d8ccaa', 3, 0.8], ['#243128', 34], ['#6e1013', 16], ['#141414', 4], ['#7a1215', 28], ['#141414', 4],
+              ['#6e1013', 16], ['#243128', 30], ['#15283a', 10], ['#243128', 30]] },
   ],
 
   // Square (ornament frame) photo size, in inches. Two copies print on one 4x6 sheet.
