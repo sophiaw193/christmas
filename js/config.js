@@ -12,12 +12,13 @@ const CONFIG = {
   //   border     : colour of the frame around and between the photos
   //   borderWidth: (optional) frame thickness in px at 300 dpi (default 18)
   //   text       : colour of the headline and year
-  //   label      : (optional) plaque colour behind the text (handy on stripes)
+  //   stripeWidth: (optional) approximate stripe width in px (adjusted so stripes sit evenly around the frame)
+  //   label      : (optional) colour of a box behind the text (handy on stripes)
   //   headline   : (optional) a different headline just for this design; use " / " to split it onto two lines
   designs: [
     { name: 'Ivory',                 background: '#f6efe1', border: '#111111', borderWidth: 6, text: '#6e1020', headline: 'Merry / Christmas' },
     { name: 'Burgundy',              background: '#6e1020', border: '#f4ead8', borderWidth: 6, text: '#f4ead8', headline: 'Merry / Christmas' },
-    { name: 'Burgundy & Pink Stripes', background: '#f2c4cc', stripe: '#7a1426', border: '#7a1426', text: '#7a1426', label: '#fbf3ef' },
+    { name: 'Burgundy & Pink Stripes', background: '#c07f88', stripe: '#702230', stripeWidth: 32, border: '#f4ead8', borderWidth: 6, label: '#f4ead8', text: '#702230', headline: 'Merry / Christmas' },
     { name: 'Forest Green',          background: '#1f3b2c', border: '#efe6d2', text: '#efe6d2' },
   ],
 

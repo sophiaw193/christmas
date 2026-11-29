@@ -33,24 +33,30 @@ const Render = (() => {
     c.width = STRIP_W; c.height = STRIP_H;
     const x = c.getContext('2d');
 
+    // frame size (photos stay 450 px; the frame around and between them is `g` px)
+    const g = design.borderWidth == null ? GAP : design.borderWidth;
+    const FRAME_W = PHOTO + g * 2, FRAME_H = PHOTO * 3 + g * 4, FRAME_X = (STRIP_W - FRAME_W) / 2;
+
     x.fillStyle = design.background;
     x.fillRect(0, 0, STRIP_W, STRIP_H);
     if (design.stripe) {
+      // Stripes are centred on the strip and sized so the frame's left and right edges
+      // land in the middle of a stripe, never on a stripe edge (which looks uneven).
+      const half = FRAME_W / 2;
+      const w = half / Math.max(1, Math.round(half / (design.stripeWidth || 30)));
+      const cx = STRIP_W / 2, k0 = Math.ceil(cx / w / 2) * 2 + 2;
       x.fillStyle = design.stripe;
-      const w = design.stripeWidth || 30;
-      for (let sx = 0; sx < STRIP_W; sx += w * 2) x.fillRect(sx, 0, w, STRIP_H);
+      for (let k = -k0; k <= k0; k += 2) x.fillRect(cx + k * w - w / 2, 0, w, STRIP_H);
     }
 
-    // hole-punch guide, centred 75 px from the top
-    x.strokeStyle = design.text;
+    // hole-punch guide, centred 75 px from the top (box colour on boxed designs so it shows on stripes)
+    x.strokeStyle = design.label || design.text;
     x.globalAlpha = 0.55;
     x.lineWidth = 2;
     x.beginPath(); x.arc(STRIP_W / 2, 75, 12, 0, Math.PI * 2); x.stroke();
     x.globalAlpha = 1;
 
-    // frame + photos (photos stay 450 px; the frame around and between them is `g` px)
-    const g = design.borderWidth == null ? GAP : design.borderWidth;
-    const FRAME_W = PHOTO + g * 2, FRAME_H = PHOTO * 3 + g * 4, FRAME_X = (STRIP_W - FRAME_W) / 2;
+    // frame + photos
     x.fillStyle = design.border;
     x.fillRect(FRAME_X, TOP, FRAME_W, FRAME_H);
     photos.forEach((p, i) => {
@@ -60,11 +66,11 @@ const Render = (() => {
     // footer: headline + year, placed in proportion to the space left below the frame
     const footTop = TOP + FRAME_H;            // 1572 with the default 18 px frame
     const footH = STRIP_H - footTop;          // 228 with the default frame
+    // optional box behind the text, as wide as the frame
+    const boxTop = footTop + 16, boxH = footH - 32;
     if (design.label) {
       x.fillStyle = design.label;
-      x.fillRect(FRAME_X, footTop + 14, FRAME_W, footH - 28);
-      x.strokeStyle = design.border; x.lineWidth = 4;
-      x.strokeRect(FRAME_X + 2, footTop + 16, FRAME_W - 4, footH - 32);
+      x.fillRect(FRAME_X, boxTop, FRAME_W, boxH);
     }
     x.fillStyle = design.text;
     x.textBaseline = 'alphabetic';
@@ -75,13 +81,24 @@ const Render = (() => {
     let yearY;
     if (lines.length > 1) {
       // two centred lines, tucked up under the photos, year near the bottom
-      let size = footH >= 260 ? 104 : 84;
-      while (widest(size) > FRAME_W - 20 && size > 40) size -= 2;
-      x.font = `${size}px ${SCRIPT}`;
-      const y1 = footTop + size * 0.92, y2 = y1 + size * 0.9;
-      x.fillText(lines[0], STRIP_W / 2, y1);
-      x.fillText(lines[1], STRIP_W / 2, y2);
-      yearY = Math.min(STRIP_H - 32, y2 + 64);
+      if (design.label) {
+        // inside the box: a little smaller, evenly padded
+        let size = footH >= 260 ? 86 : 72;
+        while (widest(size) > FRAME_W - 40 && size > 40) size -= 2;
+        x.font = `${size}px ${SCRIPT}`;
+        const y1 = boxTop + size * 0.98, y2 = y1 + size * 1.0;
+        x.fillText(lines[0], STRIP_W / 2, y1);
+        x.fillText(lines[1], STRIP_W / 2, y2);
+        yearY = Math.min(boxTop + boxH - 22, y2 + 50);
+      } else {
+        let size = footH >= 260 ? 104 : 84;
+        while (widest(size) > FRAME_W - 20 && size > 40) size -= 2;
+        x.font = `${size}px ${SCRIPT}`;
+        const y1 = footTop + size * 0.92, y2 = y1 + size * 0.9;
+        x.fillText(lines[0], STRIP_W / 2, y1);
+        x.fillText(lines[1], STRIP_W / 2, y2);
+        yearY = Math.min(STRIP_H - 32, y2 + 64);
+      }
     } else {
       let size = 92;
       while (widest(size) > FRAME_W - 40 && size > 40) size -= 2;
