@@ -9,14 +9,15 @@ const CONFIG = {
   // Photo strip designs, in the order they appear on the "Choose a design" screen.
   //   background : strip paper colour
   //   stripe     : (optional) second colour for vertical stripes on the background
-  //   border     : colour of the 18 px frame around and between the photos
+  //   border     : colour of the frame around and between the photos
+  //   borderWidth: (optional) frame thickness in px at 300 dpi (default 18)
   //   text       : colour of the headline and year
   //   label      : (optional) plaque colour behind the text (handy on stripes)
-  //   headline   : (optional) a different headline just for this design
+  //   headline   : (optional) a different headline just for this design; use " / " to split it onto two lines
   designs: [
+    { name: 'Ivory',                 background: '#f6efe1', border: '#111111', borderWidth: 6, text: '#6e1020', headline: 'Merry / Christmas' },
     { name: 'Burgundy',              background: '#6e1020', border: '#f4ead8', text: '#f4ead8' },
     { name: 'Burgundy & Pink Stripes', background: '#f2c4cc', stripe: '#7a1426', border: '#7a1426', text: '#7a1426', label: '#fbf3ef' },
-    { name: 'Ivory',                 background: '#f6efe1', border: '#6e1020', text: '#6e1020' },
     { name: 'Forest Green',          background: '#1f3b2c', border: '#efe6d2', text: '#efe6d2' },
   ],
 

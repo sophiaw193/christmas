@@ -5,10 +5,7 @@ const Render = (() => {
   const DPI = 300;
   const SHEET_W = 4 * DPI, SHEET_H = 6 * DPI;
   const STRIP_W = 600, STRIP_H = 1800;
-  const TOP = 150, PHOTO = 450, GAP = 18;
-  const FRAME_W = PHOTO + GAP * 2;                 // 486
-  const FRAME_H = PHOTO * 3 + GAP * 4;             // 1422
-  const FRAME_X = (STRIP_W - FRAME_W) / 2;         // 57
+  const TOP = 150, PHOTO = 450, GAP = 18;          // GAP = default frame thickness (design.borderWidth overrides)
 
   const SCRIPT = '"Pinyon Script", "Snell Roundhand", cursive';
   const NUMS = '"Cormorant Infant", "Cormorant Garamond", Georgia, serif'; // even-height numbers
@@ -51,33 +48,49 @@ const Render = (() => {
     x.beginPath(); x.arc(STRIP_W / 2, 75, 12, 0, Math.PI * 2); x.stroke();
     x.globalAlpha = 1;
 
-    // frame + photos
+    // frame + photos (photos stay 450 px; the frame around and between them is `g` px)
+    const g = design.borderWidth == null ? GAP : design.borderWidth;
+    const FRAME_W = PHOTO + g * 2, FRAME_H = PHOTO * 3 + g * 4, FRAME_X = (STRIP_W - FRAME_W) / 2;
     x.fillStyle = design.border;
     x.fillRect(FRAME_X, TOP, FRAME_W, FRAME_H);
     photos.forEach((p, i) => {
-      x.drawImage(p, FRAME_X + GAP, TOP + GAP + i * (PHOTO + GAP), PHOTO, PHOTO);
+      x.drawImage(p, FRAME_X + g, TOP + g + i * (PHOTO + g), PHOTO, PHOTO);
     });
 
-    // footer: headline + year
-    const footTop = TOP + FRAME_H;            // 1572
+    // footer: headline + year, placed in proportion to the space left below the frame
+    const footTop = TOP + FRAME_H;            // 1572 with the default 18 px frame
+    const footH = STRIP_H - footTop;          // 228 with the default frame
     if (design.label) {
       x.fillStyle = design.label;
-      x.fillRect(FRAME_X, footTop + 14, FRAME_W, STRIP_H - footTop - 28);
+      x.fillRect(FRAME_X, footTop + 14, FRAME_W, footH - 28);
       x.strokeStyle = design.border; x.lineWidth = 4;
-      x.strokeRect(FRAME_X + 2, footTop + 16, FRAME_W - 4, STRIP_H - footTop - 32);
+      x.strokeRect(FRAME_X + 2, footTop + 16, FRAME_W - 4, footH - 32);
     }
     x.fillStyle = design.text;
     x.textBaseline = 'alphabetic';
-    const headline = design.headline || CONFIG.headline;
-    let size = 92;
-    x.font = `${size}px ${SCRIPT}`;
-    while (x.measureText(headline).width > FRAME_W - 40 && size > 40) {
-      size -= 2; x.font = `${size}px ${SCRIPT}`;
-    }
+    // a "/" or line break in the headline splits it onto two lines
+    const lines = String(design.headline || CONFIG.headline).split(/\s*(?:\n|\/)\s*/).filter(Boolean);
+    const widest = (sz) => { x.font = `${sz}px ${SCRIPT}`; return Math.max(...lines.map((l) => x.measureText(l).width)); };
     x.textAlign = 'center';
-    x.fillText(headline, STRIP_W / 2, footTop + 118);
+    let yearY;
+    if (lines.length > 1) {
+      // two centred lines, tucked up under the photos, year near the bottom
+      let size = footH >= 260 ? 104 : 84;
+      while (widest(size) > FRAME_W - 20 && size > 40) size -= 2;
+      x.font = `${size}px ${SCRIPT}`;
+      const y1 = footTop + size * 0.92, y2 = y1 + size * 0.9;
+      x.fillText(lines[0], STRIP_W / 2, y1);
+      x.fillText(lines[1], STRIP_W / 2, y2);
+      yearY = Math.min(STRIP_H - 32, y2 + 64);
+    } else {
+      let size = 92;
+      while (widest(size) > FRAME_W - 40 && size > 40) size -= 2;
+      x.font = `${size}px ${SCRIPT}`;
+      x.fillText(lines[0] || '', STRIP_W / 2, footTop + footH * 0.52);
+      yearY = footTop + footH * 0.82;
+    }
     x.font = `600 34px ${NUMS}`;
-    spaced(x, CONFIG.year, STRIP_W / 2, footTop + 186, 12);
+    spaced(x, CONFIG.year, STRIP_W / 2, yearY, 12);
     return c;
   }
 
