@@ -55,7 +55,7 @@ const Render = (() => {
     x.save();
     x.translate(cx, cy);
     x.scale(S, S);
-    // tails (behind the loops): single ribbons that curve outward then fall, with V-cut ends
+    // tails (behind the loops): single ribbons that fall and flare outward, with V-cut ends
     const tail = (d, fill) => {
       x.beginPath(); x.moveTo(d[0], d[1]);
       x.bezierCurveTo(d[2], d[3], d[4], d[5], d[6], d[7]);     // outer edge down to the tip
@@ -63,11 +63,11 @@ const Render = (() => {
       x.bezierCurveTo(d[12], d[13], d[14], d[15], d[16], d[17]); // inner edge back up to the knot
       x.closePath(); x.fillStyle = fill; x.fill();
     };
-    tail([-9, -2, -30, 20, -52, 46, -42, 86, -33, 74, -22, 88, -30, 52, -10, 28, 9, 8], color);
-    tail([9, -2, 28, 22, 50, 48, 44, 88, 34, 77, 24, 90, 30, 54, 10, 30, -9, 8], color);
+    tail([-9, -2, -14, 26, -34, 52, -64, 72, -49, 72, -47, 87, -28, 62, -8, 32, 9, 8], color);
+    tail([9, -2, 15, 28, 35, 54, 63, 76, 48, 75, 45, 90, 28, 64, 8, 32, -9, 8], color);
     // a little shading where each tail twists under the knot
-    tail([-9, -2, -20, 10, -30, 22, -34, 34, -28, 32, -24, 36, -18, 22, -6, 12, 9, 8], shade);
-    tail([9, -2, 20, 12, 30, 24, 34, 36, 28, 34, 24, 38, 18, 24, 6, 14, -9, 8], shade);
+    tail([-9, -2, -12, 12, -18, 22, -26, 32, -20, 31, -18, 37, -12, 26, -2, 14, 9, 8], shade);
+    tail([9, -2, 12, 12, 18, 22, 26, 32, 20, 31, 18, 37, 12, 26, 2, 14, -9, 8], shade);
     // loops: one on each side
     shape([-6, -2, -32, -48, -88, -50, -86, -18, -84, 8, -40, 10, -6, 6], color, true);
     shape([6, -2, 32, -48, 88, -50, 86, -18, 84, 8, 40, 10, 6, 6], color, true);
