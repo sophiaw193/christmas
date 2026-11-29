@@ -63,7 +63,7 @@
     $('instrTitle').textContent = mode === 'strip' ? 'Photo Strip' : 'Square';
     $('instrText').innerHTML = mode === 'strip'
       ? '<span class="num">3</span> photos'
-      : '<span class="num">1</span> photo will be taken. Center yourself in the square.';
+      : '<span class="num">1</span> photo';
     $('curtains').classList.remove('open');
     $('instructions').classList.remove('hide');
     $('cameraError').hidden = true;
