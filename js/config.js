@@ -26,8 +26,8 @@ const CONFIG = {
   //   headline   : (optional) a different headline just for this design; use " / " to split it onto two lines
   designs: [
     { name: 'Ivory',                 background: '#f6efe1', border: '#111111', borderWidth: 6, text: '#6e1020', headline: 'Merry / Christmas' },
-    { name: 'Burgundy',              background: '#6a0508', pattern: 'dots', patternColor: '#f6efe1', border: '#111111', borderWidth: 6, text: '#f4ead8', headline: 'Merry / Christmas' },
-    { name: 'Burgundy & Pink Stripes', background: '#9e6670', stripe: '#5c1a26', stripeWidth: 32, border: '#111111', borderWidth: 6, text: '#ffffff', headline: 'Merry / Christmas' },
+    { name: 'Polka Dot',             background: '#6a0508', pattern: 'dots', patternColor: '#f6efe1', border: '#111111', borderWidth: 6, text: '#f4ead8', headline: 'Merry / Christmas' },
+    { name: 'Pink Stripes', background: '#9e6670', stripe: '#5c1a26', stripeWidth: 32, border: '#111111', borderWidth: 6, text: '#ffffff', headline: 'Merry / Christmas' },
     { name: 'White with Bow',        background: '#ffffff', border: '#111111', borderWidth: 6, text: '#a1262a', headline: 'Merry / Christmas',
       ribbon: '#a1262a', bowImage: 'assets/bow.png', bowWidth: 230, bowKnot: [0.49, 0.19] },
     { name: 'Christmas Lights',      background: '#165233', lights: true, border: '#111111', borderWidth: 6, text: '#f4ead8', headline: 'Merry / Christmas' },
