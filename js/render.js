@@ -39,16 +39,19 @@ const Render = (() => {
     const bw = d.bowWidth || 230, bh = art.height * (bw / art.width);
     const knot = d.bowKnot || [0.49, 0.19];
     const kx = STRIP_W / 2, ky = frameTop - 18;
-    // draped ribbon: each side sags a little below the frame edge, then rises to the strip edge
+    // one smooth drape from edge to edge, sagging to its lowest point at the knot
     x.save();
     x.strokeStyle = d.ribbon; x.lineCap = 'round'; x.lineJoin = 'round';
+    const lift = d.drapeLift == null ? 34 : d.drapeLift;   // how much higher the ends sit than the knot
     const drape = (w, dy) => {
       x.lineWidth = w;
-      x.beginPath(); x.moveTo(kx - 6, ky + dy); x.bezierCurveTo(kx - 70, ky + 46 + dy, kx - 190, ky + 52 + dy, -12, ky + 14 + dy); x.stroke();
-      x.beginPath(); x.moveTo(kx + 6, ky + dy); x.bezierCurveTo(kx + 74, ky + 48 + dy, kx + 196, ky + 50 + dy, STRIP_W + 12, ky + 10 + dy); x.stroke();
+      x.beginPath();
+      x.moveTo(-14, ky - lift + dy);
+      x.quadraticCurveTo(kx, ky + lift + dy, STRIP_W + 14, ky - lift + dy);
+      x.stroke();
     };
-    drape(11, 0);
-    drape(8, 2.5);   // a second, offset pass gives the edge a hand-drawn wobble
+    drape(15, 0);
+    drape(11, 2.5);  // a second, offset pass gives the edge a hand-drawn wobble
     x.restore();
     // the bow itself, tinted
     const t = document.createElement('canvas');
