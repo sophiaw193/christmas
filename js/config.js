@@ -16,7 +16,7 @@ const CONFIG = {
   //   headline   : (optional) a different headline just for this design; use " / " to split it onto two lines
   designs: [
     { name: 'Ivory',                 background: '#f6efe1', border: '#111111', borderWidth: 6, text: '#6e1020', headline: 'Merry / Christmas' },
-    { name: 'Burgundy',              background: '#6e1020', border: '#f4ead8', text: '#f4ead8' },
+    { name: 'Burgundy',              background: '#6e1020', border: '#f4ead8', borderWidth: 6, text: '#f4ead8', headline: 'Merry / Christmas' },
     { name: 'Burgundy & Pink Stripes', background: '#f2c4cc', stripe: '#7a1426', border: '#7a1426', text: '#7a1426', label: '#fbf3ef' },
     { name: 'Forest Green',          background: '#1f3b2c', border: '#efe6d2', text: '#efe6d2' },
   ],
