@@ -31,56 +31,76 @@ const Render = (() => {
     ]).catch(() => {});
   }
 
-  /* Hand-drawn bow from artwork (a shape mask, coloured here), with ribbon that
-     drapes from the knot out to both edges of the strip. */
+  /* Hand-drawn bow from artwork (a shape mask, coloured here), with one ribbon that
+     drapes from edge to edge, sagging to the knot. The drape tucks behind the loops. */
   function drawArtBow(x, d, frameTop) {
     const art = images[d.bowImage];
     if (!art) return;
     const bw = d.bowWidth || 230, bh = art.height * (bw / art.width);
     const knot = d.bowKnot || [0.49, 0.19];
-    const kx = STRIP_W / 2, ky = frameTop - 18;
-    // one smooth drape from edge to edge, sagging to its lowest point at the knot
-    x.save();
-    x.strokeStyle = d.ribbon; x.lineCap = 'round'; x.lineJoin = 'round';
-    const lift = d.drapeLift == null ? 34 : d.drapeLift;   // how much higher the ends sit than the knot
+    const tailScale = d.tailScale || 0.75;          // < 1 shortens the hanging tails
+    const thick = d.bowThicken == null ? 2.2 : d.bowThicken;
+    const kx = STRIP_W / 2, ky = frameTop;           // knot sits on the top edge of the first photo
+    const bx = kx - knot[0] * bw, by = ky - knot[1] * bh;
+
+    // 1) the drape, on its own layer
+    const layer = document.createElement('canvas');
+    layer.width = STRIP_W; layer.height = STRIP_H;
+    const l = layer.getContext('2d');
+    l.strokeStyle = d.ribbon; l.lineCap = 'round'; l.lineJoin = 'round';
+    const lift = d.drapeLift == null ? 34 : d.drapeLift;
     const drape = (w, dy) => {
-      x.lineWidth = w;
-      x.beginPath();
-      x.moveTo(-14, ky - lift + dy);
-      x.quadraticCurveTo(kx, ky + lift + dy, STRIP_W + 14, ky - lift + dy);
-      x.stroke();
+      l.lineWidth = w;
+      l.beginPath(); l.moveTo(-14, ky - lift + dy);
+      l.quadraticCurveTo(kx, ky + lift + dy, STRIP_W + 14, ky - lift + dy);
+      l.stroke();
     };
-    drape(15, 0);
-    drape(11, 2.5);  // a second, offset pass gives the edge a hand-drawn wobble
-    x.restore();
-    // the bow itself, tinted
+    drape(19, 0);
+    drape(15, 2.5);   // offset pass for a hand-drawn edge
+    // 2) the bow: top part as drawn, tails squashed a little shorter
+    const split = knot[1] + 0.07;                   // just below the knot
+    const sh = Math.round(art.height * split);
+    const topH = bh * split, tailH = (bh - topH) * tailScale;
     const t = document.createElement('canvas');
-    t.width = Math.ceil(bw); t.height = Math.ceil(bh);
+    t.width = Math.ceil(bw + thick * 2 + 2); t.height = Math.ceil(topH + tailH + thick * 2 + 2);
     const tx = t.getContext('2d');
-    tx.drawImage(art, 0, 0, bw, bh);
+    const stamp = (ox, oy) => {
+      tx.drawImage(art, 0, 0, art.width, sh, thick + ox, thick + oy, bw, topH);
+      tx.drawImage(art, 0, sh, art.width, art.height - sh, thick + ox, thick + oy + topH - 0.5, bw, tailH + 0.5);
+    };
+    for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2; stamp(Math.cos(a) * thick, Math.sin(a) * thick); }
+    stamp(0, 0);
     tx.globalCompositeOperation = 'source-in';
     tx.fillStyle = d.ribbon; tx.fillRect(0, 0, t.width, t.height);
-    x.drawImage(t, kx - knot[0] * bw, ky - knot[1] * bh);
+
+    // 3) tuck the drape behind the loops: clear it inside the loops' openings
+    //    (empty pixels the outside can't reach without crossing the ribbon)
+    l.globalCompositeOperation = 'destination-out';
+    l.drawImage(holes(t), bx - thick, by - thick);
+    x.drawImage(layer, 0, 0);
+    x.drawImage(t, bx - thick, by - thick);
   }
 
-  /* Tartan: the same colour bands run across and down at half strength, so they
-     mix where they cross like woven threads. `sett` is one repeat of [colour, width]. */
-  function drawPlaid(x, sett) {
-    const total = sett.reduce((n, [, w]) => n + w, 0);
-    const bands = (horizontal) => {
-      for (let start = -total; start < STRIP_H + total; start += total) {
-        let p = start;
-        sett.forEach(([col, w, a]) => {
-          x.globalAlpha = a == null ? 0.55 : a;
-          x.fillStyle = col;
-          if (horizontal) x.fillRect(0, p, STRIP_W, w); else x.fillRect(p, 0, w, STRIP_H);
-          p += w;
-        });
-      }
-    };
-    bands(false);
-    bands(true);
-    x.globalAlpha = 1;
+  function holes(c) {
+    const w = c.width, h = c.height;
+    const a = c.getContext('2d').getImageData(0, 0, w, h).data;
+    const outside = new Uint8Array(w * h), stack = [];
+    const push = (i) => { if (!outside[i] && a[i * 4 + 3] < 40) { outside[i] = 1; stack.push(i); } };
+    for (let xx = 0; xx < w; xx++) { push(xx); push((h - 1) * w + xx); }
+    for (let yy = 0; yy < h; yy++) { push(yy * w); push(yy * w + w - 1); }
+    while (stack.length) {
+      const i = stack.pop(), xx = i % w;
+      if (xx > 0) push(i - 1);
+      if (xx < w - 1) push(i + 1);
+      if (i >= w) push(i - w);
+      if (i < w * (h - 1)) push(i + w);
+    }
+    const m = document.createElement('canvas');
+    m.width = w; m.height = h;
+    const mx = m.getContext('2d'), img = mx.createImageData(w, h);
+    for (let i = 0; i < w * h; i++) if (!outside[i]) img.data[i * 4 + 3] = 255;
+    mx.putImageData(img, 0, 0);
+    return m;
   }
 
   /* Hand-painted ribbon + bow: open loops and wavy tails built from several soft,
