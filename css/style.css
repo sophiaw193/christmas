@@ -215,6 +215,10 @@ canvas.wood { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 /* screens with Start over: main buttons on one row, Start over smaller underneath */
 .actions.stacked { flex-direction: column; align-items: center; bottom: 3.5cqh; }
 .actions .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 2cqh 2.6cqw; }
+.btn[hidden] { display: none; }
+/* three buttons on the print screen: a little tighter so they share one row */
+#printPreview .row .btn { min-width: 0; padding: 2cqh 3cqw; letter-spacing: 0.12em; text-indent: 0.12em; }
+#printPreview .row { flex-wrap: nowrap; gap: 2cqw; }
 .btn.start-over {
   min-width: 0; padding: 1.3cqh 4cqw; font-size: min(1.6cqh, 2.2cqw);
   background: transparent; color: var(--ivory); border: 0.25cqh solid rgba(244, 234, 216, 0.6); box-shadow: none;

@@ -1,6 +1,8 @@
 /* The photobooth flow:
    home → instructions → curtain opens → countdown + flash per shot → review
    → (strip) choose design → print → "printing" → home.
+   On "Ready to print" a strip guest can print two copies, or take a 2nd strip (with its own
+   frame) so the sheet has two different strips.
    Idle for CONFIG.idleSeconds anywhere except home / printing / mid-capture → home. */
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -11,6 +13,7 @@
     mode: 'strip',
     photos: [],
     design: 0,
+    first: null,      // strip 1 ({ photos, design }) when the guest is taking a different 2nd strip
     capturing: false,
     seq: 0,
     lastActivity: Date.now(),
@@ -30,6 +33,7 @@
     state.capturing = false;
     Camera.stop($('video'));
     state.photos = [];
+    state.first = null;
     clearFiles();
     $('reviewPhotos').innerHTML = '';
     $('freeze').removeAttribute('src');
@@ -210,7 +214,10 @@
     const pv = $('stripPreview');
     pv.width = s.width; pv.height = s.height;
     pv.getContext('2d').drawImage(s, 0, 0);
-    prepareSheet(Render.stripSheet(state.photos, d));
+    // one strip printed twice, or strip 1 on the left and this (2nd) strip on the right
+    prepareSheet(state.first
+      ? Render.pairSheet(state.first, { photos: state.photos, design: d })
+      : Render.stripSheet(state.photos, d));
     prepareShare(s, 'christmas-photo-strip.jpg');
   }
 
@@ -291,6 +298,8 @@
     previewFrom = state.screen;
     // strips go back to the design picker to change the frame; squares go back to their review
     $('ppBack').textContent = previewFrom === 'design' ? 'Change frame' : 'Back';
+    // a strip can be printed twice, or the guest can take a different 2nd strip (once)
+    $('ppSecond').hidden = !(state.mode === 'strip' && !state.first);
     show('printPreview');
   }
 
@@ -344,6 +353,12 @@
   $('designBack').addEventListener('click', () => show('review'));
   $('printStripBtn').addEventListener('click', showPrintPreview);
   $('ppBack').addEventListener('click', () => show(previewFrom));
+  // keep strip 1 and take three new photos for strip 2; it gets its own frame
+  $('ppSecond').addEventListener('click', () => {
+    state.first = { photos: state.photos, design: CONFIG.designs[state.design] };
+    state.photos = [];
+    retake();
+  });
   document.querySelectorAll('.start-over').forEach((b) => b.addEventListener('click', goHome));
   $('ppPrint').addEventListener('click', (e) => print(e.currentTarget));
   // numbers in the instructions use the even-height number font

@@ -532,12 +532,18 @@ const Render = (() => {
 
   /* 4x6 sheet with two identical strips and a cut line. */
   function stripSheet(photos, design) {
-    const s = strip(photos, design);
+    return pairSheet({ photos, design }, { photos, design });
+  }
+
+  /* 4x6 sheet with two different strips side by side ({ photos, design } each) and a cut line. */
+  function pairSheet(left, right) {
+    const a = strip(left.photos, left.design);
+    const b = right === left ? a : strip(right.photos, right.design);
     const c = document.createElement('canvas');
     c.width = SHEET_W; c.height = SHEET_H;
     const x = c.getContext('2d');
-    x.drawImage(s, 0, 0);
-    x.drawImage(s, STRIP_W, 0);
+    x.drawImage(a, 0, 0);
+    x.drawImage(b, STRIP_W, 0);
     x.strokeStyle = 'rgba(120,120,120,0.85)';
     x.lineWidth = 2;
     x.setLineDash([14, 10]);
@@ -570,5 +576,5 @@ const Render = (() => {
     return c;
   }
 
-  return { strip, stripSheet, squareSheet, fontsReady };
+  return { strip, stripSheet, pairSheet, squareSheet, fontsReady };
 })();
