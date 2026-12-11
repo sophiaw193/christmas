@@ -1,8 +1,8 @@
 /* The photobooth flow:
    home → instructions → curtain opens → countdown + flash per shot → review
    → (strip) choose design → print → "printing" → home.
-   On "Ready to print" a strip guest can print two copies, or take a 2nd strip (with its own
-   frame) so the sheet has two different strips.
+   On "Ready to print" a strip prints twice; "Change second frame" gives the right-hand copy
+   (same photos) a different frame.
    Idle for CONFIG.idleSeconds anywhere except home / printing / mid-capture → home. */
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -13,7 +13,8 @@
     mode: 'strip',
     photos: [],
     design: 0,
-    first: null,      // strip 1 ({ photos, design }) when the guest is taking a different 2nd strip
+    second: null,     // frame for the right-hand strip, if the guest changed it (same photos)
+    pickingSecond: false,
     capturing: false,
     seq: 0,
     lastActivity: Date.now(),
@@ -33,7 +34,8 @@
     state.capturing = false;
     Camera.stop($('video'));
     state.photos = [];
-    state.first = null;
+    state.second = null;
+    state.pickingSecond = false;
     clearFiles();
     $('reviewPhotos').innerHTML = '';
     $('freeze').removeAttribute('src');
@@ -206,25 +208,35 @@
     });
   }
 
+  // The sheet: the same strip twice, or the left strip in the first frame and the right
+  // strip (same photos) in the second frame.
+  function buildSheet() {
+    const left = { photos: state.photos, design: CONFIG.designs[state.design] };
+    return state.second == null || state.second === state.design
+      ? Render.stripSheet(left.photos, left.design)
+      : Render.pairSheet(left, { photos: state.photos, design: CONFIG.designs[state.second] });
+  }
+
   function selectDesign(i) {
-    state.design = i;
+    if (state.pickingSecond) state.second = i; else state.design = i;
     document.querySelectorAll('.design-opt').forEach((b, j) => b.classList.toggle('selected', j === i));
-    const d = CONFIG.designs[i];
-    const s = Render.strip(state.photos, d);
+    const s = Render.strip(state.photos, CONFIG.designs[i]);
+    const sheet = buildSheet();
+    // picking the second frame shows the whole sheet, so both strips are seen together
+    const shown = state.pickingSecond ? sheet : s;
     const pv = $('stripPreview');
-    pv.width = s.width; pv.height = s.height;
-    pv.getContext('2d').drawImage(s, 0, 0);
-    // one strip printed twice, or strip 1 on the left and this (2nd) strip on the right
-    prepareSheet(state.first
-      ? Render.pairSheet(state.first, { photos: state.photos, design: d })
-      : Render.stripSheet(state.photos, d));
+    pv.classList.toggle('sheet', state.pickingSecond);
+    pv.width = shown.width; pv.height = shown.height;
+    pv.getContext('2d').drawImage(shown, 0, 0);
+    prepareSheet(sheet);
     prepareShare(s, 'christmas-photo-strip.jpg');
   }
 
-  async function showDesign() {
+  async function showDesign(second) {
     await Render.fontsReady();
+    state.pickingSecond = !!second;
     show('design');
-    selectDesign(state.design);
+    selectDesign(second ? (state.second == null ? state.design : state.second) : state.design);
   }
 
   /* ---------- files for the share sheet ---------- */
@@ -298,8 +310,8 @@
     previewFrom = state.screen;
     // strips go back to the design picker to change the frame; squares go back to their review
     $('ppBack').textContent = previewFrom === 'design' ? 'Change frame' : 'Back';
-    // a strip can be printed twice, or the guest can take a different 2nd strip (once)
-    $('ppSecond').hidden = !(state.mode === 'strip' && !state.first);
+    // a strip prints twice; the right-hand copy can get a different frame
+    $('ppSecond').hidden = state.mode !== 'strip';
     show('printPreview');
   }
 
@@ -350,15 +362,12 @@
   $('startBtn').addEventListener('click', start);
   $('retakeBtn').addEventListener('click', retake);
   $('reviewNext').addEventListener('click', () => (state.mode === 'strip' ? showDesign() : showPrintPreview()));
-  $('designBack').addEventListener('click', () => show('review'));
+  // Back from picking the second frame returns to the print screen; otherwise to the photos
+  $('designBack').addEventListener('click', () => (state.pickingSecond ? showPrintPreview() : show('review')));
   $('printStripBtn').addEventListener('click', showPrintPreview);
-  $('ppBack').addEventListener('click', () => show(previewFrom));
-  // keep strip 1 and take three new photos for strip 2; it gets its own frame
-  $('ppSecond').addEventListener('click', () => {
-    state.first = { photos: state.photos, design: CONFIG.designs[state.design] };
-    state.photos = [];
-    retake();
-  });
+  // Change frame = the first (left) strip's frame; Change second frame = the right strip's
+  $('ppBack').addEventListener('click', () => (previewFrom === 'design' ? showDesign(false) : show(previewFrom)));
+  $('ppSecond').addEventListener('click', () => showDesign(true));
   document.querySelectorAll('.start-over').forEach((b) => b.addEventListener('click', goHome));
   $('ppPrint').addEventListener('click', (e) => print(e.currentTarget));
   // numbers in the instructions use the even-height number font
