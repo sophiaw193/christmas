@@ -5,7 +5,8 @@ const Render = (() => {
   const DPI = 300;
   const SHEET_W = 4 * DPI, SHEET_H = 6 * DPI;
   const STRIP_W = 600, STRIP_H = 1800;
-  const TOP = 150, PHOTO = 450, GAP = 18;          // GAP = default frame thickness (design.borderWidth overrides)
+  const TOP = 150, PHOTO = 450, GAP = 18;
+  const PRINT_SAFE = 75;   // keep text at least 1/4 in from the bottom edge (borderless printing trims the edges)          // GAP = default frame thickness (design.borderWidth overrides)
 
   const SCRIPT = '"Pinyon Script", "Snell Roundhand", cursive';
   const NUMS = '"Cormorant Infant", "Cormorant Garamond", Georgia, serif'; // even-height numbers
@@ -372,22 +373,25 @@ const Render = (() => {
         const y1 = boxTop + size * 0.98, y2 = y1 + size * 1.0;
         x.fillText(lines[0], STRIP_W / 2, y1);
         x.fillText(lines[1], STRIP_W / 2, y2);
-        yearY = Math.min(boxTop + boxH - 22, y2 + 50);
+        yearY = Math.min(boxTop + boxH - 22, STRIP_H - PRINT_SAFE, y2 + 50);
       } else {
-        let size = footH >= 260 ? 104 : 84;
+        // Borderless 4x6 printing trims ~1/8 in off every edge, so everything stays at least
+        // PRINT_SAFE px (1/4 in at 300 dpi) above the bottom; the headline size fits that space.
+        const yearBase = STRIP_H - PRINT_SAFE;
+        let size = Math.min(104, Math.floor((yearBase - 48 - footTop) / 1.74));
         while (widest(size) > FRAME_W - 20 && size > 40) size -= 2;
         x.font = `${size}px ${SCRIPT}`;
-        const y1 = footTop + size * 0.92, y2 = y1 + size * 0.9;
+        const y1 = footTop + size * 0.88, y2 = y1 + size * 0.86;
         x.fillText(lines[0], STRIP_W / 2, y1);
         x.fillText(lines[1], STRIP_W / 2, y2);
-        yearY = Math.min(STRIP_H - 32, y2 + 64);
+        yearY = Math.min(yearBase, y2 + 48);
       }
     } else {
       let size = 92;
       while (widest(size) > FRAME_W - 40 && size > 40) size -= 2;
       x.font = `${size}px ${SCRIPT}`;
       x.fillText(lines[0] || '', STRIP_W / 2, footTop + footH * 0.52);
-      yearY = footTop + footH * 0.82;
+      yearY = Math.min(STRIP_H - PRINT_SAFE, footTop + footH * 0.82);
     }
     x.font = `600 34px ${NUMS}`;
     spaced(x, CONFIG.year, STRIP_W / 2, yearY, 12);
