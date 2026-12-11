@@ -192,7 +192,9 @@
         ? `repeating-linear-gradient(90deg, rgba(122,18,21,.6) 0 22%, transparent 22% 50%), repeating-linear-gradient(0deg, rgba(122,18,21,.6) 0 22%, transparent 22% 50%), ${d.background}`
         : d.stripe
           ? `repeating-linear-gradient(90deg, ${d.stripe} 0 20%, ${d.background} 20% 40%)`
-          : d.background;
+          : d.pattern
+            ? `radial-gradient(circle at 32% 34%, ${d.patternColor} 0 11%, transparent 12%), radial-gradient(circle at 66% 62%, ${d.patternColor} 0 11%, transparent 12%), radial-gradient(circle at 30% 76%, ${d.patternColor} 0 7%, transparent 8%), ${d.background}`
+            : d.background;
       b.innerHTML = `<span class="swatch" style="background:${bg};border-color:${d.border}"></span><span class="dname"></span>`;
       b.querySelector('.dname').textContent = d.name;
       b.addEventListener('click', () => selectDesign(i));

@@ -17,6 +17,7 @@ const CONFIG = {
   //   pattern    : (optional) 'dots', 'stars' or 'sparkles' over the background, in patternColor
   //   lights     : (optional) true = strings of coloured Christmas lights over the background
   //   plaid      : (optional) tartan pattern: one repeat of [colour, width in px, optional opacity]
+  //   stickers   : (optional) character art for the corners: [{ src, corner: 'top-right' etc., width, base? }]
   //   ribbon     : (optional) colour of a flat ribbon + bow tied across the top of the frame
   //   ribbonShade: (optional) darker colour for the bow's folds and knot
   //   ribbonLight: (optional) lighter streak colour for the painted bow
@@ -34,6 +35,9 @@ const CONFIG = {
     { name: 'Plaid',                 background: '#243128', border: '#111111', borderWidth: 6, text: '#f4ead8', headline: 'Merry / Christmas',
       plaid: [['#243128', 34], ['#d8ccaa', 3, 0.8], ['#243128', 34], ['#6e1013', 16], ['#141414', 4], ['#7a1215', 28], ['#141414', 4],
               ['#6e1013', 16], ['#243128', 30], ['#15283a', 10], ['#243128', 30]] },
+    { name: 'Miffy',                 background: '#fbf6ec', pattern: 'flakes', patternColor: '#a9bedb', patternTones: ['#a9bedb', '#9db3d3', '#bccbe2'],
+      border: '#111111', borderWidth: 6, text: '#3b4d8c', headline: 'Merry / Christmas',
+      stickers: [{ src: 'assets/miffy.png', corner: 'top-right', width: 200 }, { src: 'assets/boris.png', corner: 'bottom-left', width: 176, base: 1588 }] },
   ],
 
   // Square (ornament frame) photo size, in inches. Two copies print on one 4x6 sheet.

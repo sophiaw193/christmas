@@ -23,7 +23,12 @@ const Render = (() => {
   }
 
   function fontsReady() {
-    const art = CONFIG.designs.filter((d) => d.bowImage && !images[d.bowImage]).map((d) => loadImage(d.bowImage));
+    const srcs = [];
+    CONFIG.designs.forEach((d) => {
+      if (d.bowImage) srcs.push(d.bowImage);
+      (d.stickers || []).forEach((st) => srcs.push(st.src));
+    });
+    const art = srcs.filter((src, i) => srcs.indexOf(src) === i && !images[src]).map(loadImage);
     if (!document.fonts) return Promise.all(art);
     return Promise.all([
       document.fonts.load(`100px ${SCRIPT}`),
@@ -80,6 +85,53 @@ const Render = (() => {
             i ? x.lineTo(X, Y) : x.moveTo(X, Y);
           }
           x.stroke(); x.restore();
+        }
+      }
+    }
+
+    if (d.pattern === 'flakes' || d.pattern === 'softflakes') {
+      // 'flakes': fine branched snowflakes with diamond tips, tiny sparkles and dots (pale blue on cream)
+      // 'softflakes': simple six-arm flakes, little stars and dots in mixed beige tones (on white)
+      const fine = d.pattern === 'flakes';
+      const tones = d.patternTones || [col];
+      const flake = (px, py, R, c, w) => {
+        x.save(); x.translate(px, py); x.rotate(rnd() * Math.PI / 3);
+        x.strokeStyle = c; x.fillStyle = c; x.lineWidth = w; x.lineCap = 'round';
+        for (let k = 0; k < 6; k++) {
+          x.save(); x.rotate((k * Math.PI) / 3);
+          x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -R);
+          const branch = (at, len) => { x.moveTo(0, -R * at); x.lineTo(-len, -R * at - len); x.moveTo(0, -R * at); x.lineTo(len, -R * at - len); };
+          if (fine) { branch(0.42, R * 0.24); branch(0.66, R * 0.17); } else branch(0.58, R * 0.3);
+          x.stroke();
+          if (fine && R > 14) { x.beginPath(); x.moveTo(0, -R - 4); x.lineTo(3, -R); x.lineTo(0, -R + 4); x.lineTo(-3, -R); x.closePath(); x.fill(); }
+          x.restore();
+        }
+        x.restore();
+      };
+      const step = fine ? 74 : 70;
+      for (let gy = 10; gy < STRIP_H + step; gy += step) {
+        for (let gx = 10; gx < STRIP_W + step; gx += step) {
+          const px = gx + (rnd() - 0.5) * step * 0.85, py = gy + (rnd() - 0.5) * step * 0.85;
+          const roll = rnd(), c = tones[Math.floor(rnd() * tones.length)];
+          if (roll < 0.55) {                       // a snowflake
+            const R = fine ? 9 + rnd() * 15 : 9 + rnd() * 13;
+            if (inText(px, py, R + 8)) continue;
+            flake(px, py, R, c, fine ? 1.6 : 2.6);
+          } else if (roll < 0.8) {                 // a dot
+            const r = fine ? 2 + rnd() * 1.5 : 2.5 + rnd() * 4;
+            if (inText(px, py, r + 8)) continue;
+            x.fillStyle = c; x.beginPath(); x.arc(px, py, r, 0, Math.PI * 2); x.fill();
+          } else {                                 // a tiny sparkle (fine) or little star (soft)
+            const r = fine ? 5 + rnd() * 3 : 6 + rnd() * 4;
+            if (inText(px, py, r + 8)) continue;
+            x.fillStyle = c; x.strokeStyle = c; x.lineWidth = 2; x.lineCap = 'round';
+            if (fine) {
+              x.beginPath(); x.moveTo(px, py - r); x.quadraticCurveTo(px, py, px + r * 0.6, py); x.quadraticCurveTo(px, py, px, py + r);
+              x.quadraticCurveTo(px, py, px - r * 0.6, py); x.quadraticCurveTo(px, py, px, py - r); x.fill();
+            } else {
+              x.beginPath(); for (let k = 0; k < 3; k++) { const a = (k * Math.PI) / 3 + 0.3; x.moveTo(px - Math.cos(a) * r, py - Math.sin(a) * r); x.lineTo(px + Math.cos(a) * r, py + Math.sin(a) * r); } x.stroke();
+            }
+          }
         }
       }
     }
@@ -175,6 +227,32 @@ const Render = (() => {
     bands(false);
     bands(true);
     x.globalAlpha = 1;
+  }
+
+  /* Character art placed in a corner. corner: 'top-right' | 'top-left' | 'bottom-left' | 'bottom-right';
+     width in px; the drawing (not its empty margins) sits STICKER_SAFE px inside the strip's edges,
+     so borderless printing doesn't trim it. Bottom stickers sit with their base at `base` px. */
+  const STICKER_SAFE = 42;
+  const inkBox = {};
+  function contentBox(img) {
+    if (inkBox[img.src]) return inkBox[img.src];
+    const c = document.createElement('canvas');
+    c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+    const d = x.getImageData(0, 0, c.width, c.height).data;
+    let l = c.width, r = 0, t = c.height, b = 0;
+    for (let y = 0; y < c.height; y++) for (let xx = 0; xx < c.width; xx++) {
+      if (d[(y * c.width + xx) * 4 + 3] > 20) { l = Math.min(l, xx); r = Math.max(r, xx); t = Math.min(t, y); b = Math.max(b, y); }
+    }
+    return (inkBox[img.src] = { l: l / c.width, r: (r + 1) / c.width, t: t / c.height, b: (b + 1) / c.height });
+  }
+  function drawSticker(x, st) {
+    const img = images[st.src];
+    if (!img) return;
+    const w = st.width, h = img.naturalHeight * (w / img.naturalWidth), box = contentBox(img);
+    const left = st.corner.includes('left') ? STICKER_SAFE - box.l * w : STRIP_W - STICKER_SAFE - box.r * w;
+    const top = st.corner.includes('top') ? STICKER_SAFE - box.t * h : (st.base || STRIP_H - STICKER_SAFE) - box.b * h;
+    x.drawImage(img, left, top, w, h);
   }
 
   /* Hand-drawn bow from artwork (a shape mask, coloured here), with one ribbon that
@@ -436,6 +514,7 @@ const Render = (() => {
     });
 
     // optional ribbon + bow resting on the top edge of the frame
+    if (design.stickers) design.stickers.forEach((st) => drawSticker(x, st));
     if (design.ribbon) {
       if (design.bowImage) drawArtBow(x, design, TOP);
       else if (design.bowStyle === 'painted') drawPaintedBow(x, design, TOP + g);
