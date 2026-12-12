@@ -542,12 +542,10 @@ const Render = (() => {
   }
 
   /* 4x6 sheet with two different strips side by side ({ photos, design } each) and a cut line. */
-  // Borderless printing trims the paper's outer edges (often unevenly), but not the middle,
-  // so each strip is nudged to sit centred on the piece of paper that's left after cutting.
+  // The two strips are laid out identically, each exactly half the sheet, split down the middle.
   function pairSheet(left, right) {
-    const trim = CONFIG.printTrim || { left: 0, right: 0 };
-    const a = strip(left.photos, left.design, { shiftX: trim.left / 2 });
-    const b = strip(right.photos, right.design, { shiftX: -trim.right / 2 });
+    const a = strip(left.photos, left.design);
+    const b = right === left ? a : strip(right.photos, right.design);
     const c = document.createElement('canvas');
     c.width = SHEET_W; c.height = SHEET_H;
     const x = c.getContext('2d');

@@ -47,11 +47,6 @@ const CONFIG = {
   nextCountdownSeconds: 3,    // countdown before photos 2 and 3 of a strip
   idleSeconds: 60,            // go back to the home screen after this much inactivity
 
-  // How much the printer trims off the left and right edges of a borderless 4x6 print, in px at
-  // 300 dpi (measured from a test print). Each strip is centred on its cut piece of paper using
-  // these. If strips print off-centre, adjust: more trim on a side moves that strip inward.
-  printTrim: { left: 14, right: 40 },
-
   // Shown in the printing instructions on the "Ready to print" screen.
   printerName: 'HP OfficeJet 5200 series',
   paperSize: '4 x 6 in',
