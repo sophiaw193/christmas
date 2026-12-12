@@ -37,7 +37,7 @@ const CONFIG = {
               ['#6e1013', 16], ['#243128', 30], ['#15283a', 10], ['#243128', 30]] },
     { name: 'Miffy',                 background: '#fbf6ec', pattern: 'flakes', patternColor: '#a9bedb', patternTones: ['#a9bedb', '#9db3d3', '#bccbe2'],
       border: '#111111', borderWidth: 6, text: '#3b4d8c', headline: 'Merry / Christmas',
-      stickers: [{ src: 'assets/miffy.png', corner: 'top-right', width: 200, dx: 10, dy: 24 }, { src: 'assets/boris.png', corner: 'bottom-left', width: 176, base: 1588 }] },
+      stickers: [{ src: 'assets/miffy.png', corner: 'top-right', width: 200, dy: 24 }, { src: 'assets/boris.png', corner: 'bottom-left', width: 176, base: 1588 }] },
   ],
 
   // Square (ornament frame) photo size, in inches. Two copies print on one 4x6 sheet.
