@@ -252,7 +252,7 @@ const Render = (() => {
     const w = st.width, h = img.naturalHeight * (w / img.naturalWidth), box = contentBox(img);
     const left = st.corner.includes('left') ? STICKER_SAFE - box.l * w : STRIP_W - STICKER_SAFE - box.r * w;
     const top = st.corner.includes('top') ? STICKER_SAFE - box.t * h : (st.base || STRIP_H - STICKER_SAFE) - box.b * h;
-    x.drawImage(img, left, top, w, h);
+    x.drawImage(img, left + (st.dx || 0), top + (st.dy || 0), w, h);
   }
 
   /* Hand-drawn bow from artwork (a shape mask, coloured here), with one ribbon that
@@ -475,7 +475,10 @@ const Render = (() => {
     spaced(x, CONFIG.year, STRIP_W / 2, yearY, 12);
   }
 
-  function strip(photos, design) {
+  /* opts.shiftX moves everything but the base colour sideways (used to centre each strip on its
+     cut piece of paper when the printer trims one edge more than the other). */
+  function strip(photos, design, opts) {
+    const shiftX = (opts && opts.shiftX) || 0;
     const c = document.createElement('canvas');
     c.width = STRIP_W; c.height = STRIP_H;
     const x = c.getContext('2d');
@@ -493,6 +496,8 @@ const Render = (() => {
 
     x.fillStyle = design.background;
     x.fillRect(0, 0, STRIP_W, STRIP_H);
+    x.save();
+    x.translate(shiftX, 0);
     if (design.plaid) drawPlaid(x, design.plaid);
     if (design.lights) drawLights(x);
     if (design.pattern) drawPattern(x, design, textLayer);
@@ -527,6 +532,7 @@ const Render = (() => {
       x.fillRect(FRAME_X, boxTop, FRAME_W, boxH);
     }
     x.drawImage(textLayer, 0, 0);
+    x.restore();
     return c;
   }
 
@@ -536,9 +542,12 @@ const Render = (() => {
   }
 
   /* 4x6 sheet with two different strips side by side ({ photos, design } each) and a cut line. */
+  // Borderless printing trims the paper's outer edges (often unevenly), but not the middle,
+  // so each strip is nudged to sit centred on the piece of paper that's left after cutting.
   function pairSheet(left, right) {
-    const a = strip(left.photos, left.design);
-    const b = right === left ? a : strip(right.photos, right.design);
+    const trim = CONFIG.printTrim || { left: 0, right: 0 };
+    const a = strip(left.photos, left.design, { shiftX: trim.left / 2 });
+    const b = strip(right.photos, right.design, { shiftX: -trim.right / 2 });
     const c = document.createElement('canvas');
     c.width = SHEET_W; c.height = SHEET_H;
     const x = c.getContext('2d');
