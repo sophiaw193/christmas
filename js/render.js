@@ -542,19 +542,42 @@ const Render = (() => {
   }
 
   /* 4x6 sheet with two different strips side by side ({ photos, design } each) and a cut line. */
-  // The two strips are laid out identically, each exactly half the sheet, split down the middle.
+  // Borderless printing trims the paper's left and right edges unevenly (CONFIG.printTrim), so
+  // the sheet is laid out inside the part that actually prints: the cut line sits in the middle
+  // of that area and each strip is centred on its half, so both pieces come out identical.
+  function printableArea() {
+    const t = CONFIG.printTrim || { left: 0, right: 0 };
+    const half = Math.round((SHEET_W - t.left - t.right) / 2);
+    return { left: t.left, right: SHEET_W - t.right, cut: t.left + half, half };
+  }
+
   function pairSheet(left, right) {
     const a = strip(left.photos, left.design);
     const b = right === left ? a : strip(right.photos, right.design);
+    const P = printableArea();
+    const ax = Math.round(P.left + P.half / 2 - STRIP_W / 2);
+    const bx = Math.round(P.cut + P.half / 2 - STRIP_W / 2);
     const c = document.createElement('canvas');
     c.width = SHEET_W; c.height = SHEET_H;
     const x = c.getContext('2d');
-    x.drawImage(a, 0, 0);
-    x.drawImage(b, STRIP_W, 0);
+    // base colours under everything (covers the slivers past each strip, which get trimmed anyway)
+    x.fillStyle = left.design.background; x.fillRect(0, 0, P.cut, SHEET_H);
+    x.fillStyle = right.design.background; x.fillRect(P.cut, 0, SHEET_W - P.cut, SHEET_H);
+    x.save(); x.beginPath(); x.rect(0, 0, P.cut, SHEET_H); x.clip(); x.drawImage(a, ax, 0); x.restore();
+    x.save(); x.beginPath(); x.rect(P.cut, 0, SHEET_W - P.cut, SHEET_H); x.clip(); x.drawImage(b, bx, 0); x.restore();
     x.strokeStyle = 'rgba(120,120,120,0.85)';
     x.lineWidth = 2;
     x.setLineDash([14, 10]);
-    x.beginPath(); x.moveTo(STRIP_W, 0); x.lineTo(STRIP_W, SHEET_H); x.stroke();
+    x.beginPath(); x.moveTo(P.cut, 0); x.lineTo(P.cut, SHEET_H); x.stroke();
+    return c;
+  }
+
+  /* What the sheet looks like once printed: the trimmed left and right edges removed. */
+  function asPrinted(sheet) {
+    const P = printableArea();
+    const c = document.createElement('canvas');
+    c.width = P.right - P.left; c.height = sheet.height;
+    c.getContext('2d').drawImage(sheet, -P.left, 0);
     return c;
   }
 
@@ -583,5 +606,5 @@ const Render = (() => {
     return c;
   }
 
-  return { strip, stripSheet, pairSheet, squareSheet, fontsReady };
+  return { strip, stripSheet, pairSheet, squareSheet, asPrinted, fontsReady };
 })();

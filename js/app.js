@@ -223,7 +223,7 @@
     const s = Render.strip(state.photos, CONFIG.designs[i]);
     const sheet = buildSheet();
     // picking the second frame shows the whole sheet, so both strips are seen together
-    const shown = state.pickingSecond ? sheet : s;
+    const shown = state.pickingSecond ? Render.asPrinted(sheet) : s;
     const pv = $('stripPreview');
     pv.classList.toggle('sheet', state.pickingSecond);
     pv.width = shown.width; pv.height = shown.height;
@@ -301,7 +301,8 @@
     makeFile('sheet', canvas, 'christmas-print-4x6.jpg');
     const url = canvas.toDataURL('image/jpeg', 0.95);
     $('printImg').src = url;   // for the computer fallback below
-    $('ppImg').src = url;      // the preview on the "Ready to print" screen
+    // the preview on the "Ready to print" screen shows the sheet as it prints (edges trimmed)
+    $('ppImg').src = Render.asPrinted(canvas).toDataURL('image/jpeg', 0.9);
   }
 
   // Print shows a preview of the 4x6 sheet with step-by-step instructions first.

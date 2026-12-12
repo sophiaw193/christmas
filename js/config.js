@@ -47,6 +47,11 @@ const CONFIG = {
   nextCountdownSeconds: 3,    // countdown before photos 2 and 3 of a strip
   idleSeconds: 60,            // go back to the home screen after this much inactivity
 
+  // How much the printer cuts off the left and right edges of a borderless 4x6 print, in px at
+  // 300 dpi (measured from two test prints). The strips are laid out inside what's left, so
+  // both cut pieces come out the same. If one side's margin still prints thinner, raise that side.
+  printTrim: { left: 14, right: 40 },
+
   // Shown in the printing instructions on the "Ready to print" screen.
   printerName: 'HP OfficeJet 5200 series',
   paperSize: '4 x 6 in',
